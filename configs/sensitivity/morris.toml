@@ -1,0 +1,393 @@
+# Morris screening ของทุก parameter ตัวเลขที่ active ใน baseline (Plan.md §7.5, §8 Phase 7)
+#   uv run abm sensitivity configs/sensitivity/morris.toml
+# ไม่รวม: ขนาดประชากร, parameter ที่ไม่ active ใน baseline (กฎ fiscal/Taylor, wage_unemployment_threshold,
+# procurement_units, insured_deposit_limit), กฎแบบ categorical และตัวเลขที่เป็นหน่วยวัด (initial.wage)
+# ใช้ median สำหรับสัดส่วนที่ล้นได้เมื่อตัวหาร → 0 (เช่น capital ratio ตอนไม่มีสินเชื่อ)
+# ขนาดลดลงเพื่อให้รันได้ในเวลาไม่กี่นาที (ผลที่ขนาดเป้าหมายอาจต่างเล็กน้อย: Plan.md §7.5 ข้อจำกัด ก)
+name = "morris_baseline"
+base = "../baseline.toml"
+method = "morris"
+trajectories = 10
+levels = 4
+seeds = [1, 2, 3]
+sample_seed = 0
+influence_threshold = 0.5
+outputs = [
+    "mean:unemployment_rate",
+    "mean:inflation_yoy",
+    "mean:gdp_real",
+    "mean:markup_mean",
+    "mean:utilization_mean",
+    "median:loans_to_gdp",
+    "median:government_debt_to_gdp",
+    "mean:firm_failure_rate",
+    "median:bank_leverage",
+    "mean:income_gini",
+    "moment:sigma_y",
+    "moment:sigma_i_rel",
+    "moment:autocorrelation_y",
+]
+
+[overrides.simulation]
+periods = 300
+burn_in = 100
+
+[overrides.population]
+n_households = 1500
+n_cfirms = 50
+n_kfirms = 10
+n_banks = 5
+
+[[parameters]]
+name = "firms.expectation_speed"
+low = 0.1
+high = 0.5
+reason = "ความเร็วของ adaptive expectation: ค่าฐาน 0.25, ครึ่งถึงสองเท่า"
+
+[[parameters]]
+name = "firms.inventory_target"
+low = 0.05
+high = 0.2
+reason = "สต็อกเป้าหมาย 5–20% ของยอดขายที่คาด (ฐาน 10%)"
+
+[[parameters]]
+name = "firms.markup_shock_max"
+low = 0.005
+high = 0.03
+reason = "ขนาด shock ของ markup: Plan §5.9 พบ drift ไวที่ >0.02 จึงจำกัดที่ 0.03"
+
+[[parameters]]
+name = "firms.wage_shock_max"
+low = 0.005
+high = 0.02
+reason = "ขนาด shock ของค่าจ้าง δ_w: Plan §5.9 พบ 0.02 ทำให้ markup ไหล จึงทดสอบถึง 0.02"
+
+[[parameters]]
+name = "firms.labor_productivity"
+low = 0.8
+high = 1.25
+reason = "ผลิตภาพแรงงานของ C-firm ในเศรษฐกิจที่ไม่มีทุน (ไม่ใช้ใน baseline: ทุนกำหนด): ±25%"
+
+[[parameters]]
+name = "firms.liquidity_buffer"
+low = 0.0
+high = 0.5
+reason = "ส่วนสำรองสภาพคล่อง 0–50% ของ wage bill (ฐาน 0)"
+
+[[parameters]]
+name = "firms.dividend_payout"
+low = 0.6
+high = 1.0
+reason = "ρ_f: Caiani 0.9; ρ = 1 ทำให้ growth ไม่ทำงาน (Plan §5.12) จึงรวมถึง 1.0 เพื่อวัดผล"
+
+[[parameters]]
+name = "firms.wage_indexation_annual"
+low = 0.0
+high = 0.05
+reason = "nominal growth 0–5% ต่อปี (ฐาน 3%)"
+
+[[parameters]]
+name = "firms.minimum_wage"
+low = 0.0
+high = 0.5
+reason = "ค่าจ้างขั้นต่ำเทียบค่าจ้างเริ่มต้น 1.0 (ฐาน 0 = ไม่มี)"
+
+[[parameters]]
+name = "firms.cost_channel_share"
+low = 0.0
+high = 1.0
+reason = "χ: ช่องทางต้นทุนดอกเบี้ย ปิดถึงเปิดเต็ม"
+
+[[parameters]]
+name = "firms.capital_labor_ratio"
+low = 4.0
+high = 9.0
+reason = "ทุนต่อคนงานตอนเริ่ม (ฐาน 6.4)"
+
+[[parameters]]
+name = "firms.capital_duration"
+low = 12
+high = 28
+reason = "อายุทุน κ: Caiani 20 ไตรมาส"
+
+[[parameters]]
+name = "firms.target_utilization"
+low = 0.7
+high = 0.9
+reason = "ū: ฐาน 0.8"
+
+[[parameters]]
+name = "firms.investment_profit_weight"
+low = 0.005
+high = 0.03
+reason = "γ₁ ของกฎ investment (ฐาน 0.01)"
+
+[[parameters]]
+name = "firms.investment_utilization_weight"
+low = 0.01
+high = 0.06
+reason = "γ₂ ของกฎ investment (ฐาน 0.02)"
+
+[[parameters]]
+name = "firms.capital_good_productivity"
+low = 1.5
+high = 3.0
+reason = "μ_N ของ K-firm (ฐาน 2.0)"
+
+[[parameters]]
+name = "firms.capital_firm_markup"
+low = 0.03
+high = 0.15
+reason = "markup เริ่มต้นของ K-firm (ฐาน 0.075)"
+
+[[parameters]]
+name = "firms.capital_extinction_floor"
+low = 0.0
+high = 0.05
+reason = "พื้นของ extinction rule (ฐาน 0.01)"
+
+[[parameters]]
+name = "firms.capital_search_partners"
+low = 2
+high = 8
+reason = "จำนวน K-firm ที่ C-firm สุ่มดูต่อไตรมาส (ฐาน 5)"
+
+[[parameters]]
+name = "firms.capital_choice_intensity"
+low = 1.5
+high = 6.0
+reason = "ความไวต่อส่วนต่างราคาสินค้าทุน (ฐาน 3.47)"
+
+[[parameters]]
+name = "firms.entry_capital_to_wage_bill"
+low = 0.5
+high = 2.0
+reason = "ทุนของ firm เข้าใหม่เทียบ wage bill เฉลี่ย (ฐาน 1)"
+
+[[parameters]]
+name = "firms.entry_size_ratio"
+low = 0.5
+high = 1.5
+reason = "ยอดขายที่คาดของ firm เข้าใหม่ (ฐาน 1)"
+
+[[parameters]]
+name = "households.income_expectation_speed"
+low = 0.1
+high = 0.5
+reason = "ความเร็ว expectation ของรายได้ HH (ฐาน 0.25)"
+
+[[parameters]]
+name = "households.propensity_to_consume_income"
+low = 0.75
+high = 1.0
+reason = "α₁: ฐาน 0.9"
+
+[[parameters]]
+name = "households.propensity_to_consume_wealth"
+low = 0.02
+high = 0.1
+reason = "α₂: ฐาน 0.05"
+
+[[parameters]]
+name = "households.saving_interest_sensitivity"
+low = 0.0
+high = 8.0
+reason = "ι: ปิดถึงสองเท่าของฐาน 4"
+
+[[parameters]]
+name = "households.reservation_wage_shock_max"
+low = 0.02
+high = 0.1
+reason = "ขนาด shock ของ reservation wage (ฐาน 0.05)"
+
+[[parameters]]
+name = "households.reservation_wage_patience"
+low = 0
+high = 6
+reason = "จำนวนไตรมาสที่ว่างงานก่อนลด reservation wage (ฐาน 2)"
+
+[[parameters]]
+name = "households.goods_search_partners"
+low = 2
+high = 10
+reason = "Z ตลาดสินค้า (Caiani 5)"
+
+[[parameters]]
+name = "households.labor_search_partners"
+low = 2
+high = 10
+reason = "Z ตลาดแรงงาน (Caiani 10)"
+
+[[parameters]]
+name = "households.goods_choice_intensity"
+low = 1.5
+high = 6.0
+reason = "ε ตลาดสินค้า (ฐาน 3.47)"
+
+[[parameters]]
+name = "government.income_tax_rate"
+low = 0.15
+high = 0.25
+reason = "τ_w ±25% (ฐาน 0.2): กว้างกว่านี้ steady state เริ่มต้นไม่มี markup เป็นบวก (§5.9)"
+
+[[parameters]]
+name = "government.profit_tax_rate"
+low = 0.1
+high = 0.3
+reason = "τ_π ±50% (ฐาน 0.2)"
+
+[[parameters]]
+name = "government.benefit_replacement_rate"
+low = 0.2
+high = 0.6
+reason = "อัตราชดเชยการว่างงาน (ฐาน 0.4)"
+
+[[parameters]]
+name = "government.public_employment_share"
+low = 0.15
+high = 0.25
+reason = "สัดส่วนข้าราชการ ±25% (ฐาน 0.2): แคบกว่าช่วงที่ initialization ทำได้ (§5.9)"
+
+[[parameters]]
+name = "banks.loan_spread_annual"
+low = 0.01
+high = 0.04
+reason = "μ^L (ฐาน 2%/ปี)"
+
+[[parameters]]
+name = "banks.deposit_spread_annual"
+low = 0.005
+high = 0.03
+reason = "μ^D (ฐาน 2%/ปี)"
+
+[[parameters]]
+name = "banks.capital_shortfall_premium_annual"
+low = 0.0
+high = 1.0
+reason = "φ_CR (ฐาน 0.4)"
+
+[[parameters]]
+name = "banks.leverage_premium_annual"
+low = 0.0
+high = 0.1
+reason = "φ_lev (ฐาน 0.04)"
+
+[[parameters]]
+name = "banks.liquidity_premium_annual"
+low = 0.0
+high = 1.0
+reason = "φ_liq (ฐาน 0.4)"
+
+[[parameters]]
+name = "banks.capital_ratio_target"
+low = 0.1
+high = 0.16
+reason = "CR*: ช่วงไม่ทับ CR̄ (ต้อง ≥ CR̄)"
+
+[[parameters]]
+name = "banks.capital_ratio_min"
+low = 0.05
+high = 0.09
+reason = "CR̄: ช่วงไม่ทับ CR*"
+
+[[parameters]]
+name = "banks.max_firm_leverage"
+low = 0.7
+high = 0.95
+reason = "เพดาน leverage ของ firm (ฐาน 0.9)"
+
+[[parameters]]
+name = "banks.dscr_min"
+low = 0.8
+high = 2.0
+reason = "DSCR ขั้นต่ำ (ฐาน 1.2)"
+
+[[parameters]]
+name = "banks.loan_term"
+low = 4
+high = 16
+reason = "η เงินกู้ค่าจ้าง (Caiani 20; ฐาน 8)"
+
+[[parameters]]
+name = "banks.investment_loan_term"
+low = 12
+high = 28
+reason = "η_I เงินกู้ลงทุน (ฐาน 20)"
+
+[[parameters]]
+name = "banks.dividend_payout"
+low = 0.3
+high = 1.0
+reason = "ρ_b (Caiani 0.6; ฐาน 0.6)"
+
+[[parameters]]
+name = "banks.reserve_requirement"
+low = 0.02
+high = 0.1
+reason = "สัดส่วนสำรองตามกฎหมาย (ฐาน 5%)"
+
+[[parameters]]
+name = "banks.liquidity_target"
+low = 0.05
+high = 0.2
+reason = "เป้าสภาพคล่อง (ฐาน 10%)"
+
+[[parameters]]
+name = "banks.credit_search_partners"
+low = 1
+high = 5
+reason = "จำนวน bank ที่ firm เทียบตอนขอสินเชื่อ (ฐาน 3)"
+
+[[parameters]]
+name = "banks.deposit_search_partners"
+low = 1
+high = 5
+reason = "จำนวน bank ที่ HH เทียบตอนฝาก (ฐาน 3)"
+
+[[parameters]]
+name = "banks.deposit_choice_intensity"
+low = 2.0
+high = 8.0
+reason = "ความไวต่อส่วนต่างดอกเบี้ยเงินฝาก (ฐาน 4.6)"
+
+[[parameters]]
+name = "central_bank.policy_rate_annual"
+low = 0.01
+high = 0.06
+reason = "นโยบายดอกเบี้ย (ฐาน 3%/ปี) — กฎ fixed"
+
+[[parameters]]
+name = "central_bank.reserve_spread_annual"
+low = 0.0
+high = 0.03
+reason = "ส่วนต่างดอกเบี้ย reserves (ฐาน 2%)"
+
+[[parameters]]
+name = "central_bank.advance_spread_annual"
+low = 0.0
+high = 0.03
+reason = "ส่วนต่างดอกเบี้ย advances (ฐาน 1%)"
+
+[[parameters]]
+name = "central_bank.bond_spread_annual"
+low = 0.0
+high = 0.02
+reason = "ส่วนต่างดอกเบี้ย bills (ฐาน 0)"
+
+[[parameters]]
+name = "initial.unemployment_rate"
+low = 0.04
+high = 0.12
+reason = "u เริ่มต้น (ฐาน 8%): ควรถูกลืมหลัง burn-in"
+
+[[parameters]]
+name = "initial.firm_deposit_to_wage_bill"
+low = 0.5
+high = 1.5
+reason = "เงินฝาก firm เริ่มต้นเทียบ wage bill (ฐาน 1)"
+
+[[parameters]]
+name = "initial.loan_to_wage_bill"
+low = 0.1
+high = 0.6
+reason = "เงินกู้เริ่มต้นเทียบ wage bill (ฐาน 0.3)"

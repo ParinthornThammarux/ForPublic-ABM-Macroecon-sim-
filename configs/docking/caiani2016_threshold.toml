@@ -1,0 +1,7 @@
+# Docking variant: กฎค่าจ้างแบบ threshold (Caiani et al. 2016 eq. 3.15 แปลงเป็นฝั่ง firm: ขึ้นเมื่อ
+# unemployment ของไตรมาสก่อน ≤ υ = 0.08) ใกล้โครงสร้างของ Caiani กว่า vacancy ผ่าน 15/15 แถวเช่นกัน
+# แต่เครื่องหมายของ corr(π, Y) และ corr(μ, Y) ไม่เสถียรเท่า ดูรายงานใน docs/validation/docking_caiani2016.md
+extends = "caiani2016.toml"
+
+[firms]
+wage_rule = "threshold"

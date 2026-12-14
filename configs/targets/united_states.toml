@@ -1,0 +1,75 @@
+# เป้าฝั่งการเงินของ สหรัฐอเมริกา: สร้างโดย analysis/calibration/fetch_financial_targets.py (ห้ามแก้มือ)
+[meta]
+country = "united_states"
+retrieved = "2026-12-04"
+note = "ธนาคารพาณิชย์ทุกแห่ง; เศรษฐกิจนี้ใช้ตลาดทุนมาก สินเชื่อธนาคารจึงต่ำกว่าของโมเดล"
+
+[[target]]
+metric = "loan_loss_rate"  # ตัวชี้วัดของโมเดล คูณ scale ก่อนเทียบ
+scale = 4.0
+lo = 0.001625
+hi = 0.017375
+mean = 0.0047109
+window = "2010-2025"
+concept = "charge-off สุทธิของสินเชื่อธุรกิจ (net of recoveries) ต่อปี เป็นสัดส่วนของสินเชื่อ"
+series = "CORBLACBS (SA, annualized %, quarterly)"
+source = "Board of Governors of the Federal Reserve System via FRED"
+scored = true
+comparability = "loan_loss_rate ของโมเดลคือความสูญเสียของ bank/สินเชื่อต่อไตรมาส (×4 = ต่อปี)"
+
+[[target]]
+metric = "government_debt_to_gdp"  # ตัวชี้วัดของโมเดล คูณ scale ก่อนเทียบ
+scale = 1.0
+lo = 0.957
+hi = 1.326
+mean = 1.1097
+window = "2010-2024"
+concept = "หนี้รัฐบาลทั่วไป (gross) / GDP; โมเดลวัดหนี้สุทธิของรัฐ (−สินทรัพย์สุทธิ) จึงเป็นขอบล่างของ gross"
+series = "GGXWDG_NGDP/USA"
+source = "https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP (GGXWDG_NGDP)"
+scored = true
+comparability = "gross ของ IMF สูงกว่าหนี้สุทธิของโมเดลเสมอ จึงเป็นเป้าแบบเข้มงวดสำหรับโมเดล"
+
+[[target]]
+metric = "loans_to_gdp"  # ตัวชี้วัดของโมเดล คูณ scale ก่อนเทียบ
+scale = 1.0
+lo = 0.079705
+hi = 0.12674
+mean = 0.098708
+window = "2010-2025"
+concept = "สินเชื่อ C&I ของธนาคารพาณิชย์ / GDP (ไม่รวม CRE และตราสารหนี้ของ firm)"
+series = "BUSLOANS (monthly, $bn) / GDP"
+source = "Board of Governors via FRED; BEA GDP via FRED"
+scored = false
+comparability = "ขอบล่างเท่านั้น: สินเชื่อธนาคารต่อ firm ทั้งหมดสูงกว่านี้ (รวม CRE) จึงไม่ให้คะแนน"
+
+[[reference]]
+metric = "firm_deposits_to_bank_loans"
+value = 0.73838
+lo = 0.54509
+hi = 1.1353
+window = "2010-2025"
+concept = "เงินฝากและเงินสดรวมของ NFC (Z.1) / สินเชื่อ C&I ของธนาคารพาณิชย์ (H.8) เฉลี่ยรายปี"
+series = "NCBCDTQ027S (ล้านดอลลาร์) / (BUSLOANS (พันล้านดอลลาร์) × 1000)"
+source = "Board of Governors Financial Accounts (Z.1) และ H.8 via FRED"
+not_scored_because = "โมเดลไม่มี metric นี้; เงินฝากรวมของ NFC ไม่ได้อยู่ที่ธนาคารที่ให้กู้ทั้งหมด และตัวหารต่างกัน (ดู firm_deposits_to_bank_loans_nec)"
+
+[[reference]]
+metric = "firm_deposits_to_bank_loans_nec"
+value = 1.5182
+lo = 1.0472
+hi = 2.4684
+window = "2010-2025"
+concept = "เงินฝากและเงินสดรวมของ NFC / เงินกู้จากสถาบันรับฝากเงิน n.e.c. ที่ NFC เป็นหนี้ (Z.1)"
+series = "NCBCDTQ027S / BLNECLBSNNCB (ทั้งคู่ล้านดอลลาร์)"
+source = "Board of Governors Financial Accounts (Z.1) และ H.8 via FRED"
+not_scored_because = "นิยามหนี้ธนาคารแคบกว่า C&I จึงให้อัตราส่วนสูงกว่า; ใช้เป็นช่วงบนของความไม่แน่นอนของตัวหาร"
+
+[[gap]]
+item = "LGD"
+why = "ยังไม่ได้อ่านตัวเลข LGD ของสินเชื่อธุรกิจสหรัฐฯ จากต้นทางที่ยืนยันได้"
+
+[[gap]]
+item = "อัตราล้มละลายของ firm"
+why = "ยังไม่ได้ดึงข้อมูลจำนวน firm ที่ล้มต่อจำนวน firm ทั้งหมด"
+

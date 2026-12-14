@@ -1,0 +1,7 @@
+# rate_hike (+2 จุด ที่ t₀ = 300) บนฐานที่ไม่มี sub-agent (base) ใช้เทียบผลของทักษะรายคน (Plan.md §5.18.6)
+extends = "../../variants/calibrated_no_subagents.toml"
+
+[[interventions]]
+parameter = "central_bank.policy_rate_annual"
+start = 300
+value = 0.0367483

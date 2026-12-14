@@ -1,0 +1,6 @@
+# ตลาดหุ้นของ firm เปิด (Plan.md §5.19) ε = 0.5 (ค่าทดสอบความไว)
+extends = "../calibrated_no_subagents.toml"
+
+[equity_market]
+enabled = true
+wealth_effect = 0.5

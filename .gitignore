@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# ผลการรัน: เก็บใน outputs/ ห้าม commit Parquet ขนาดใหญ่ (CLAUDE.md Workflow ข้อ 6)
+outputs/
+
+# Cache ของเครื่องมือ
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.ipynb_checkpoints/
+
+# ค่าเฉพาะเครื่องของ Claude Code
+.claude/settings.local.json

@@ -1,0 +1,23 @@
+# calibrated.toml ก่อนวันที่ 2026-12-08 = ปิดสามตัวที่ผู้ใช้สั่งเปิดเมื่อวันนั้น (สินเชื่อครัวเรือน §5.16, คัดสินเชื่อด้วย PD §5.17, กลุ่มเจ้าของหุ้น §5.2.1)
+# ส่วนที่เหลือ (sub-agent, ทักษะ, ตลาดหุ้น, internal funds) เหมือน calibrated.toml ทุกอย่าง
+# ตัวเลขใน docs ที่วัดก่อน 2026-12-08 (facts 8/10 ข้อ 1, 3 ตก, robustness β = 10, rate_hike ระยะยาว) เป็นของฐานนี้ ทำซ้ำได้ด้วย:
+#   uv run python analysis/calibration/stylized_facts.py --config configs/variants/calibrated_no_hhcredit_pd.toml --seeds 25
+extends = "calibrated_pre_recalibration.toml"  # ฐานก่อน calibrate ใหม่ 2026-12-11 (ตรึงไว้)
+
+# fire sale ปิดด้วย (calibrated.toml เปิดตั้งแต่ 2026-12-10) เพื่อให้ฐานนี้ตรงกับก่อน 2026-12-08 ทุกบิต
+[firms]
+fire_sale = false
+
+[households]
+owner_fraction = 0.0
+
+[household_credit]
+enabled = false
+
+[banks]
+credit_rationing = "leverage"
+
+# shock ร่วมปิดด้วย (calibrated.toml เปิดตั้งแต่ 2026-12-11) เพื่อให้ฐานนี้ตรงกับก่อนวันนั้นทุกบิต
+[aggregate_shock]
+consumption_sigma = 0.0
+investment_sigma = 0.0

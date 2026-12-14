@@ -1,0 +1,7 @@
+# ตลาดหุ้นของ firm เปิด (Plan.md §5.19) บน calibrated_no_subagents.toml: ε = 0.15 ค่าทดสอบความไว ยังไม่ calibrate
+#   uv run abm run configs/variants/equity/market.toml --seed 42
+extends = "../calibrated_no_subagents.toml"
+
+[equity_market]
+enabled = true
+wealth_effect = 0.15

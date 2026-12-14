@@ -1,0 +1,9 @@
+# Scenario: ลดภาษีรายได้ 5 จุดถาวร บนฐานที่เปิด shock ร่วมทั้งสองตัว (variants/calibrated_aggregate_shock_investment.toml)
+# เหมือน configs/scenarios/tax_cut.toml ทุกประการ ต่างแค่ฐาน ใช้กับ configs/robustness/policy_aggregate_shock.toml
+# baseline กับ scenario เจอ z_t และ ζ_t ชุดเดียวกัน (CRN: Plan.md §5.22) ไม่อยู่ใน configs/scenarios/ เพื่อไม่ปนกับ scenario ของ dashboard
+extends = "../../variants/calibrated_aggregate_shock_investment.toml"
+
+[[interventions]]
+parameter = "government.income_tax_rate"
+start = 300
+value = 0.137414   # จาก 0.187414 ถาวร (−5 จุด)

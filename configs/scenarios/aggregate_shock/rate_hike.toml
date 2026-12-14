@@ -1,0 +1,9 @@
+# Scenario: ขึ้น policy rate 2pp ถาวร บนฐานที่เปิด shock ร่วมทั้งสองตัว (variants/calibrated_aggregate_shock_investment.toml)
+# เหมือน configs/scenarios/rate_hike.toml ทุกประการ ต่างแค่ฐาน ใช้กับ configs/robustness/policy_aggregate_shock.toml
+# baseline กับ scenario เจอ z_t และ ζ_t ชุดเดียวกัน (CRN: Plan.md §5.22) ไม่อยู่ใน configs/scenarios/ เพื่อไม่ปนกับ scenario ของ dashboard
+extends = "../../variants/calibrated_aggregate_shock_investment.toml"
+
+[[interventions]]
+parameter = "central_bank.policy_rate_annual"
+start = 300
+value = 0.0367483   # จาก 0.0167483 ถาวร (+2 จุด)

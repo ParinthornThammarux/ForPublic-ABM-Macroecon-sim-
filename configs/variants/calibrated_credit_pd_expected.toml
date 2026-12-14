@@ -1,0 +1,10 @@
+# calibrated.toml + คัดสินเชื่อด้วย PD ทั้ง C-firm และ K-firm โดย K-firm ใช้ OCF ที่คาด (Plan.md §5.17) — ไม่ทับ calibrated.toml
+#   uv run abm run configs/variants/calibrated_credit_pd_expected.toml --seed 42
+# K-firm ผลิตตามคำสั่งซื้อที่เห็นแล้ว จึงให้ bank ประเมินจากกำไรขั้นต้นที่คาด (Caiani 3.11: OCF^e) แทน OCF ของ period ก่อน
+# แก้ปัญหา K-firm ขาดสินเชื่อของโหมด pd เดิม (ล่ม 5/24 seed) ผลทดลอง 2026-12-03: docs/features/credit_pd.md
+# ยังไม่ calibrate ซ้ำ ไม่ใช่ฐานของ scenario
+extends = "calibrated_no_subagents.toml"
+
+[banks]
+credit_rationing = "pd"
+pd_capital_expected_cash_flow = true

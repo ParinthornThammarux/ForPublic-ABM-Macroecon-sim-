@@ -1,0 +1,68 @@
+# ฐานของ scenario ก่อนรับผล calibrate รอบ hhcredit_r4 จุด 71 (2026-12-11, ผู้ใช้สั่ง: docs/calibration/recalibration_2026-12-11.md)
+# = configs/calibrated.toml ณ commit 929a1fd ทุกบิต (หัวไฟล์เดิมดูใน git history) ตัวเลขที่ระบุว่าเป็นของ calibrated.toml และวัดก่อน
+# 2026-12-11 (facts 8/10 ข้อ 1, 3 ตก, ว่างงาน 8.1%, อัตราล้ม, robustness ของฐานที่เปิด shock ร่วม ฯลฯ) เป็นของไฟล์นี้
+# variant ที่ตรึงฐานเก่า (no_fire_sale, no_hhcredit_pd, no_aggregate_shock, fire_sale, aggregate_shock*) สืบทอดไฟล์นี้
+#   uv run abm run configs/variants/calibrated_pre_recalibration.toml --seed 42
+extends = "calibrated_no_subagents.toml"
+
+[firms]
+price_adjust_probability = 0.3
+wage_adjust_probability = 0.18
+productivity_dispersion = 0.2
+# firm ที่ไม่ได้ปรับค่าจ้าง (Calvo) ยังขยับตาม g_SS ทุกไตรมาส (Plan.md §5.18.1, เปิด 2026-12-07 ตามที่ผู้ใช้สั่ง): ไม่เปิดแล้วเงินเฟ้อเหลือ ~0.8%
+# และสินเชื่อ/GDP 0.11, CR 0.95 (docs/features/rate_hike_longrun.md); เปิดแล้วสินเชื่อ/GDP 0.246, CR 0.173, facts 8/10 (25 seed)
+calvo_wage_trend_indexation = true
+# การลงทุนไวต่อดอกเบี้ยผ่าน internal funds (Plan.md §5.12.1; เปิด 2026-12-07 ตามที่ผู้ใช้สั่ง แทน m = 3):
+# (1) ตัดรายได้ดอกเบี้ยเงินฝากออกจาก OCF ของกฎลงทุน (2) firm ที่เป็นหนี้ลดการลงทุนตาม β (L/V)(r^L − r^L₀) β = 10 ไม่ได้ calibrate จากข้อมูล
+# (ค่าทดสอบ: rate_hike 96 seed GDP/investment Q12–99 ไม่เป็นบวก, ว่างงานระยะยาวไม่ต่ำกว่าฐาน; ระยะสั้น GDP −2.4%: docs/features/rate_hike_longrun.md)
+# m = 1 = สูตร Caiani เดิม (ตัวคูณ m ใช้ได้อยู่ แต่ไม่ใช้คู่กับ β)
+investment_excludes_deposit_interest = true
+investment_leverage_interest_weight = 10.0
+investment_interest_multiplier = 1.0
+# fire sale ของทุนของ firm ที่ล้ม (Plan.md §5.15: เปิดตามที่ผู้ใช้สั่ง 2026-12-10): ทุนถูกขายให้ครัวเรือนที่ (1 − ι) ของมูลค่าตามบัญชี
+# (ι = fire_sale_haircut = 0.5 ค่าเริ่มต้นของ schema: Caiani et al. 2016 Table 3 ไม่ได้ calibrate) เงินที่ได้ชำระ bank ก่อน ที่เหลือคืนครัวเรือน
+# ปิดไว้ bank ได้คืนจากเงินฝากของ firm เท่านั้น λ = loss ÷ หนี้ค้าง ≈ 87% เทียบข้อมูลจริง (ยูโรโซน LGD 10–66%, ไทย 31%) เปิดแล้ว λ ≈ 38%
+# วัด 2026-12-10 (×10, 8 seed): firm ล้มเพิ่ม ~20–24%, facts 8/10 เท่าเดิม, SFC ผ่าน 1,200 ไตรมาส แต่วัฏจักรของ loss ไม่เพิ่ม
+# (docs/validation/out_of_sample.md ท้ายไฟล์) ทำซ้ำฐานก่อนเปิดด้วย variants/calibrated_no_fire_sale.toml
+fire_sale = true
+
+[households]
+saving_dispersion = 0.5
+skill_dispersion = 0.62    # §5.18.6: SD log wage สหรัฐฯ (ค่าทดสอบ ยังไม่ calibrate) เปิดตามที่ผู้ใช้สั่ง 2026-12-06
+# กลุ่มเจ้าของหุ้น (Plan.md §5.2.1: เปิดตามที่ผู้ใช้สั่ง 2026-12-08): top 10% ของ household ได้ปันผล firm/bank 88.1% (Fed DFA; owner_equity_share ใช้ค่าเริ่มต้น)
+# เปิดเดี่ยวๆ ไม่เปลี่ยนผลเกิน CI (docs/features/household_owners.md) ตั้งตอนเริ่มเท่านั้น
+owner_fraction = 0.10
+
+[banks]
+size_dispersion = 0.5
+loan_spread_dispersion_annual = 0.005
+# คัดสินเชื่อด้วย PD แบบ Caiani ทั้ง C-firm และ K-firm (Plan.md §5.17: เปิดตามที่ผู้ใช้สั่ง 2026-12-08) ς_c, ς_k หาจาก steady state เริ่มต้น (pr^D = 1%) ไม่ได้ calibrate
+# วัด 2026-12-08 (เปิดพร้อมสินเชื่อครัวเรือนและกลุ่มเจ้าของ, 48 seed): ไม่พบสินเชื่อล่ม (ฐานเก่าเคยล่ม 5/24: docs/features/credit_pd.md) แต่ PD เฉลี่ยของ K-firm ที่ขอกู้ ≈ 0.66 และ GDP ต่ำลง ~2%
+credit_rationing = "pd"
+
+# สินเชื่อครัวเรือน (Plan.md §5.16: เปิดตามที่ผู้ใช้สั่ง 2026-12-08) เพดาน DSTI 0.10 (ผู้ใช้สั่ง 2026-12-09 แทนค่าเริ่มต้น 0.25) ส่วนที่เหลือใช้ค่าเริ่มต้นของ schema ไม่ได้ calibrate
+# วัด 2026-12-09 (24 seed, เฉพาะสินเชื่อครัวเรือน): DSTI 0.25 → bank ถูก bail-out 57 ครั้ง/run และ σ(C)/σ(Y) = 1.01; DSTI 0.10 → 11 ครั้ง และ 0.81 (ปิด: 7 ครั้ง, 0.68): docs/features/household_credit.md
+[household_credit]
+enabled = true
+max_service_to_income = 0.10
+
+# ตลาดหุ้นของ firm (Plan.md §5.19) เปิดตามที่ผู้ใช้สั่ง 2026-12-06: ε = 0.15 ค่าทดสอบความไว ยังไม่ calibrate
+# (ผลเดิม: wealth effect ชั่วคราวเท่านั้น ไม่แก้ rate_hike ระยะยาว: docs/features/equity_market.md)
+[equity_market]
+enabled = true
+wealth_effect = 0.15
+
+# shock ร่วมของเศรษฐกิจ (Plan.md §5.22 การบริโภค, §5.22.1 แผนลงทุน): เปิดตามที่ผู้ใช้สั่ง 2026-12-11
+# เหตุผล: ฐานที่ไม่มี shock ไม่มี cycle ร่วมที่เป็นโครงสร้าง (σ ∝ 1/√N, ส่วนโครงสร้าง ≈ 0: Plan.md §10.3) การล้มของ firm จึงไม่ตามวัฏจักร GDP
+# (แย่÷ดี ≈ 1.0) ที่ ×10 เมื่อมี shock: ล้มแย่÷ดี 1.21–1.26 (UK 1.14), loss rate แย่÷ดี 1.17–1.22 (docs/validation/out_of_sample.md ท้ายไฟล์)
+# ค่าเลือกด้วยเกณฑ์ที่ลงทะเบียนก่อนรัน (analysis/validation/aggregate_shock_calibration2.py, docs/features/aggregate_shock.md ขั้นที่ 2):
+#   AR(1) ρ = 0.9, sd ของ z = 0.01 → σ_z = sd × √(1 − ρ²) = 0.004359; sd ของ ζ = 0.15 → σ_ζ = 0.065383
+# แอมพลิจูด GDP ≈ 0.8–0.9 เท่าสหรัฐฯ, σ(C)/σ(Y) 0.85, σ(I)/σ(Y) 6.26 (สหรัฐฯ 5.2), facts 8/10 เท่าเดิม, SFC ผ่าน 1,200 ไตรมาส
+# ข้อจำกัด: cycle เป็น exogenous (โมเดลไม่ได้สร้างเอง), sd(ζ) ตีความเชิงโครงสร้างไม่ได้ (ยอดลงทุนจริงขยับราว 1/3 ของ sd(ζ) เพราะข้อจำกัดเงินทุน),
+# σ(u) สูงกว่าสหรัฐฯ 1.6–2.1 เท่า, ผลต่ออัตราล้ม/capital ratio/Gini ของนโยบายยัง FRAGILE (docs/robustness/robustness_policy_aggregate_shock.md)
+# ตั้ง σ = 0 ทั้งสองตัวเพื่อกลับไปฐานเดิมทุกบิต (CRN: baseline กับ scenario ได้ z_t, ζ_t ชุดเดียวกันที่ seed เดียวกัน)
+[aggregate_shock]
+consumption_sigma = 0.004359
+consumption_persistence = 0.9
+investment_sigma = 0.065383
+investment_persistence = 0.9

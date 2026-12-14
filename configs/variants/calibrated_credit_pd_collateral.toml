@@ -1,0 +1,16 @@
+# calibrated.toml + คัดสินเชื่อ C-firm ด้วย PD + หลักประกัน (fire sale) + แรงดึง markup กลับ (Plan.md §5.14, §5.15, §5.17)
+#   uv run abm run configs/variants/calibrated_credit_pd_collateral.toml --seed 42
+# เป้า: ให้ความเสียหายของ bank จาก firm ใกล้ข้อมูลจริง (ผิดนัด/สินเชื่อ ≈ 1–2%/ปี, LGD ≈ 13–30%: docs/features/credit_pd.md)
+#   fire_sale: bank ได้คืนจากการขายทุน (LGD 98% → ≈ 27%)
+#   pd_steady_state_probability = 0.015: PD เข้มพอให้ C-firm ล้ม (ต่ำกว่า ≈ 0.007 เพดานไม่จับ)
+#   markup_reversion = 0.01: กัน markup ไต่ใน seed ที่ PD กระตุ้น (ไม่ใช่ค่าจาก Caiani)
+# ยังไม่ calibrate จากข้อมูล ไม่ใช่ฐานของ scenario
+extends = "calibrated_no_subagents.toml"
+
+[banks]
+credit_rationing = "pd_consumption"
+pd_steady_state_probability = 0.015
+
+[firms]
+fire_sale = true
+markup_reversion = 0.01

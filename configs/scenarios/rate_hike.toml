@@ -1,0 +1,9 @@
+# Scenario: ขึ้น policy rate 2pp ถาวร (Plan.md §5.7, §8 Phase 4)
+# decomposition ตามช่องทางส่งผ่าน: uv run python analysis/policy/channel_decomposition.py configs/scenarios/rate_hike.toml
+# ขนาด +2 จุดเทียบ policy rate ของฐาน (calibrated.toml: 1.15% → 3.15%; ก่อน calibrate ใหม่ 2026-12-11: 1.67% → 3.67%) ตรวจโดย tests/experiments/test_scenarios.py::TestShockSizes
+extends = "../calibrated.toml"
+
+[[interventions]]
+parameter = "central_bank.policy_rate_annual"
+start = 300    # quarters: หลัง burn-in (300)
+value = 0.0585316   # จาก 0.0385316 ถาวร (+2 จุด; ฐาน r10 จุด 119: 0.026858 → 0.046858; ฐาน r6 จุด 0: 0.0209865 → 0.0409865; ฐานจุด 71: 0.0115379 → 0.0315379; ก่อน 2026-12-11: 0.0167483 → 0.0367483)

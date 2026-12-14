@@ -1,0 +1,81 @@
+# หลักฐานอิสระของ "ความหน่วงจากผิดนัดถึงรับรู้ loss" ของสินเชื่อธุรกิจ (Plan.md §10.3 ข้อ 2)
+# **อ่านมือจาก PDF ด้วย pdftotext แล้วพิมพ์เอง (2026-12-05) ไม่ได้ดึงด้วยโปรแกรม** ตรวจซ้ำกับต้นทางได้ตามหน้าที่ระบุ
+# ไม่เกี่ยวกับข้อมูลชุดตรวจ (charge-off/GDP ของ FRED) จึงใช้กำหนด kernel ล่วงหน้าได้โดยไม่รั่ว
+
+[meta]
+retrieved = "2026-12-05"
+status = "เกณฑ์ตั้งก่อนรันโมเดล: kernel low/high ข้างล่าง ไม่ปรับตามผล (docs/validation/out_of_sample.md)"
+
+[source]
+title = "Loss Given Default for Commercial Loans at Failed Banks (Shibut & Singer), FDIC CFR Working Paper 2015-06"
+url = "https://www.fdic.gov/analysis/cfr/working-papers/2015/2015-06.pdf"
+table = "Table 4 (หน้า pdf 28), แถว C&I"
+definition = "T = workout period in quarters (from default to cure or extinction of the asset) (หน้า pdf 8)"
+quote_c_and_i = "C&I loans have the shortest workout periods, with a large share (50 percent) worked out in six months or less. (หน้า pdf 15)"
+quote_caveat = "The workout periods for this sample may be longer than those at healthy banks, because of: a) failing banks' incentive to avoid loss recognition; b) servicing regime changes; or c) the very limited usage of bulk sales under the loss share program. In addition, workout periods are probably longer during periods of distress than during normal times. (หน้า pdf 15)"
+quote_censoring = "Unlike most other LGD studies, our dataset is left censored. (หน้า pdf 10)"
+caveat_table = "คอลัมน์ % of Total ของ C&I รวมได้ 105.0% (49.9+17.1+11.4+8.2+10.5+7.9) แต่จำนวนนับคิดเป็น 47.6/16.3/10.8/7.8/10.0/7.5% จึงใช้จำนวนนับ"
+scope = "ตัวอย่างคือสินเชื่อของธนาคารที่ล้มและ FDIC รับช่วง (loss share) ไม่ใช่ธนาคารปกติ และ workout สิ้นสุดที่ cure/extinction ของสินทรัพย์ ไม่ใช่วัน charge-off ในบัญชี"
+
+# Table 4 แถว C&I: จำนวนสินทรัพย์, ขนาดเฉลี่ย (ดอลลาร์), Weighted Mean LGD, ช่วงของ workout (ไตรมาส: ขอบล่าง/ขอบบน)
+# ขอบบนของช่วง "GT 3 years" ไม่มีในต้นทาง: 24 ไตรมาส (6 ปี) เป็นสมมติฐานของเรา ไม่ใช่ข้อมูล
+[[bin]]
+label = "LT 6 months"
+n = 8195
+avg_size = 239986
+weighted_lgd = 0.242
+delay_low = 0
+delay_high = 2
+
+[[bin]]
+label = "6-12 months"
+n = 2800
+avg_size = 313941
+weighted_lgd = 0.457
+delay_low = 2
+delay_high = 4
+
+[[bin]]
+label = "12-18 months"
+n = 1865
+avg_size = 307333
+weighted_lgd = 0.554
+delay_low = 4
+delay_high = 6
+
+[[bin]]
+label = "18-24 months"
+n = 1340
+avg_size = 370802
+weighted_lgd = 0.597
+delay_low = 6
+delay_high = 8
+
+[[bin]]
+label = "2-3 years"
+n = 1721
+avg_size = 495384
+weighted_lgd = 0.549
+delay_low = 8
+delay_high = 12
+
+[[bin]]
+label = "GT 3 years"
+n = 1290
+avg_size = 859996
+weighted_lgd = 0.636
+delay_low = 12
+delay_high = 24  # สมมติฐานของเรา (ต้นทางไม่มีขอบบน)
+
+# kernel = ส่วนของ loss ที่ถูกรับรู้หลังผิดนัด k ไตรมาส ถ่วงด้วย loss ของแต่ละช่วง (n × ขนาดเฉลี่ย × weighted LGD)
+# เพราะ loss ในโมเดลเป็นดอลลาร์ ไม่ใช่จำนวนสินเชื่อ รับรู้ loss ทั้งก้อน ณ สิ้นสุด workout
+# low = ใช้ขอบล่างของแต่ละช่วง, high = ใช้ขอบบน (ช่วงของความไม่แน่นอนจากการแบ่งช่วง ไม่ใช่ช่วงความเชื่อมั่นทางสถิติ)
+[kernel]
+weighting = "loss"
+variants = ["low", "high"]
+# **แก้ภายหลังเห็นผล (2026-12-05)**: low/high วาง loss ไว้ที่ขอบช่วงเพียงจุดเดียว ได้ kernel รูปหวี (delay 0, 2, 4, 6, 8, 12)
+# ซึ่งทำให้ autocorrelation ของอนุกรมเป็นลบโดยโครงสร้าง (ตรวจด้วยข้อมูลสังเคราะห์ที่ไม่เกี่ยวกับโมเดล/ชุดตรวจ:
+# AC1 = −0.35 เทียบ +0.68 เมื่อกระจายภายในช่วง) ข้อบกพร่องของการแปลงช่วงเป็น kernel ไม่ใช่ของข้อมูล
+# `spread` = กระจาย loss ของแต่ละช่วงสม่ำเสมอบนไตรมาสในช่วง [delay_low, delay_high) รายงานควบคู่กับ low/high
+# (ไม่แทนที่) และต้องติดป้ายว่าเป็นการแก้หลังเห็นผลเสมอ
+post_hoc_variants = ["spread"]

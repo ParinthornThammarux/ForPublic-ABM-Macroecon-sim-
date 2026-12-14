@@ -1,0 +1,12 @@
+# ผู้สมัคร calibrate shock ร่วม 2 ตัว (Plan.md §5.22, §5.22.1): ρ = 0.9, sd(z) = 0.01, sd(ζ) = 0.15
+# เลือกด้วย analysis/validation/aggregate_shock_calibration2.py
+# (เกณฑ์: docs/features/aggregate_shock.md ขั้นที่ 2)
+# ผ่านเกณฑ์ที่ลงทะเบียนไว้ครบ (ขั้นที่ 2: ช่องใช้ได้ + O1–O5) ผลตรวจครบอยู่ใน docs/validation/out_of_sample.md ท้ายไฟล์
+# **เปิดใน calibrated.toml แล้ว 2026-12-11 (ผู้ใช้สั่ง)** ไฟล์นี้จึงซ้ำกับฐานทุกบิต เก็บไว้เพราะ scenarios/aggregate_shock/ และ docs อ้างชื่อนี้
+extends = "calibrated_pre_recalibration.toml"  # ฐานก่อน calibrate ใหม่ 2026-12-11 (ตรึงไว้)
+
+[aggregate_shock]
+consumption_sigma = 0.004359
+consumption_persistence = 0.9
+investment_sigma = 0.065383
+investment_persistence = 0.9

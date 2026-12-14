@@ -1,0 +1,28 @@
+sector|0|HOUSEHOLD|Households
+sector|1|FIRM|Firms
+sector|2|BANK|Banks
+sector|3|GOVERNMENT|Government
+sector|4|CENTRAL_BANK|Central Bank
+sector|5|REST_OF_WORLD|Rest of World
+flow|0|CONSUMPTION|Consumption|0>1
+flow|1|GOVERNMENT_PURCHASES|Government purchases|3>1
+flow|2|INVESTMENT|Investment|1>1
+flow|3|WAGES|Wages (private + public)|1>0,3>0
+flow|4|UNEMPLOYMENT_BENEFITS|Unemployment benefits|3>0
+flow|5|INCOME_TAX|Income tax|0>3
+flow|6|PROFIT_TAX|Profit tax|1>3,2>3
+flow|7|DIVIDENDS|Dividends|1>0,2>0
+flow|8|DEPOSIT_INTEREST|Interest on deposits|2>0,2>1
+flow|9|LOAN_INTEREST|Interest on loans|0>2,1>2
+flow|10|BOND_INTEREST|Interest on bonds|3>2,3>4
+flow|11|RESERVE_INTEREST|Interest on reserves|4>2
+flow|12|ADVANCE_INTEREST|Interest on advances|2>4
+flow|13|CB_PROFIT_TRANSFER|CB profit transfer|3>4,4>3
+flow|14|CAPITAL_TRANSFER_ENTRY|Capital transfer: new firm equity|0>1
+flow|15|CAPITAL_TRANSFER_BAILOUT|Capital transfer: bank bail-out|3>2
+flow|16|EXPORTS|Exports|5>1
+flow|17|IMPORTS|Imports|0>5
+reval|0|LOAN_WRITE_OFF|1
+reval|1|BAIL_IN|1
+reval|2|INVENTORY_WRITE_OFF|0
+reval|3|CAPITAL_WRITE_DOWN|0

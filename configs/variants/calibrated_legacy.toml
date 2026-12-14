@@ -1,0 +1,54 @@
+# **ฐานเดิมของ scenario (เก็บไว้อ้างอิง)**: calibrated.toml ก่อน 2026-12-02 ก่อนเปลี่ยนฐานเป็นค่าเริ่มต้นแบบ Caiani
+# calibrated.toml ตอนนี้ = ผล calibrate บนค่าเริ่มต้นแบบ Caiani (เดิมชื่อ calibrated_caiani.toml)
+# ใช้เป็นฐานของ calibrated_caiani_init.toml (และ calibrated_open.toml จนกว่าจะสร้างเศรษฐกิจเปิดบนฐานใหม่)
+#
+# Baseline ที่ calibrate ให้ผ่าน stylized facts (Plan.md §7.3.1, §8 Phase 8) — ไม่ทับ baseline.toml
+#   uv run abm run configs/calibrated.toml --seed 42
+# ที่มา (16 parameter ของ firm/household/government/bank/CB): analysis/calibration/calibrate.py + configs/calibration/phase8.toml
+# (Latin hypercube 300 จุด + ปรับรอบตัวดีสุด 100 จุด ที่ขนาดลดลง 1,500 HH / 600 ไตรมาส / burn-in 300) ค่าเหล่านี้
+# ไม่มีแหล่งอ้างอิงภายนอก: เป็นผลของการค้นหาเพื่อให้ผ่านเกณฑ์เชิงคุณภาพของ §7.2 ไม่ใช่การประมาณค่าจากข้อมูล
+# (decision gate: generic economy ไม่มีข้อมูลประเทศให้ calibrate) ดู docs/calibration/calibration_phase8.md
+#
+# **อัปเดต 2026-12-01 (ตัดสินใจโดยผู้ใช้): รวมโครงสร้างการเงินใหม่เข้าที่นี่** (เดิมอยู่ใน calibrated_financial.toml)
+#   firms.liquidity_payout = 0.05   firm จ่ายปันผล 5% ต่อไตรมาสของเงินฝากที่เกิน κ เท่าของ wage bill (Plan.md §5.13)
+#   firms.liquidity_target = 1.5    เงินฝากส่วนที่เกิน 1.5 เท่าของค่าจ้างรายไตรมาสถึงถูกจ่าย
+#   banks.dscr_min = 0              ปิดเงื่อนไข DSCR (เดิม bank ปล่อยได้เพียง 46% ของที่ firm ขอ)
+#   banks.dividend_payout = 0.96    (calibrate เดิม 0.552786 ทำให้ CR ≈ 3–7) 0.96 → CR มัธยฐาน ≈ 0.22 เทียบ Caiani 0.18
+# กวาด φ ∈ {0.02, 0.05, 0.1, 0.3} × κ ∈ {0.5, 1, 1.5, 2} × DSCR และ ρ_b ∈ {0.8 … 1.0}: docs/calibration/financial_structure.md
+# และ baseline.toml ใช้กฎ markup แบบ gap (Plan.md §5.14, docs/archive/drift_after_600.md) ซึ่งแก้ drift ของ u/markup
+# ผล 25 seed ที่ขนาดเป้าหมาย: facts 10/10, สินเชื่อ/GDP 0.085 (เดิม 0.044), firm ล้ม ≈ 0.3%/ปี (K-firm ทั้งหมด: C-firm ไม่เคยล้มในภาวะปกติ Plan.md §5.15), bank ล้มได้, CR ≈ 0.22
+# ข้อจำกัด: ค่าเหล่านี้ไม่ได้ calibrate จากข้อมูล, ไม่นิ่งสนิทเกิน ~900 ไตรมาส (u 5.9% → 7.3% แล้ว flat), สินเชื่อ/GDP
+# 0.09 ยังต่ำกว่า Caiani 0.30 (docs/calibration/financial_structure.md §5)
+extends = "../baseline.toml"
+
+[simulation]
+burn_in = 300  # real variables ลู่เข้าภายใน ~300 ไตรมาส (Plan.md §7.3.1 ก)
+
+[firms]
+liquidity_payout = 0.05
+liquidity_target = 1.5
+labor_productivity = 0.933984
+liquidity_buffer = 0.0778803
+dividend_payout = 0.780687
+wage_indexation_annual = 0.0281416
+capital_labor_ratio = 6.61587
+capital_duration = 19
+investment_profit_weight = 0.0174465
+capital_good_productivity = 1.90971
+capital_firm_markup = 0.0932791
+
+[households]
+propensity_to_consume_income = 0.90504
+
+[government]
+income_tax_rate = 0.204918
+benefit_replacement_rate = 0.367522
+public_employment_share = 0.207691
+
+[banks]
+loan_term = 6
+dscr_min = 0.0
+dividend_payout = 0.96
+
+[central_bank]
+policy_rate_annual = 0.029618

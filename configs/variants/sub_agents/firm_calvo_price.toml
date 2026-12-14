@@ -1,0 +1,7 @@
+# firm: ปรับราคาแบบ Calvo θ_p = 0.3 (ราคาเปลี่ยนเฉลี่ยทุก ~3 ไตรมาส: Nakamura–Steinsson 2008 แปลงเอง)
+# sub-agent ของ Sector (Plan.md §5.18) บน calibrated.toml: ค่าทดสอบความไว ยังไม่ได้ calibrate ไม่ใช่ฐานของ scenario
+#   uv run abm run configs/variants/sub_agents/firm_calvo_price.toml --seed 42
+extends = "../calibrated_no_subagents.toml"
+
+[firms]
+price_adjust_probability = 0.3

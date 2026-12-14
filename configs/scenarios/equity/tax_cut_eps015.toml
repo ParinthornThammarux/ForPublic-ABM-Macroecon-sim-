@@ -1,0 +1,11 @@
+# tax_cut (−5 จุด ที่ t₀ = 300) บนฐานที่เปิดตลาดหุ้น (ε = 0.15) เทียบกับ ../skill/tax_cut_base.toml (Plan.md §5.19)
+extends = "../../variants/calibrated_no_subagents.toml"
+
+[equity_market]
+enabled = true
+wealth_effect = 0.15
+
+[[interventions]]
+parameter = "government.income_tax_rate"
+start = 300
+value = 0.137414

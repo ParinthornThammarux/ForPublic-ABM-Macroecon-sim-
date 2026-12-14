@@ -1,0 +1,67 @@
+[project]
+name = "abm"
+version = "0.1.0"
+description = "Stock-Flow Consistent Agent-Based Macroeconomic Model สำหรับวิเคราะห์นโยบายการคลังและการเงิน"
+requires-python = ">=3.14"
+dependencies = [
+    "joblib>=1.6.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "salib>=1.6.0",
+    "scipy>=1.18.1",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+abm = "abm.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.3,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dashboard = [
+    "plotly>=7.2.0",
+    "streamlit>=1.67.0",
+]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+# `uv sync` ติดตั้ง dev + dashboard (ตัด dashboard ออกบน HPC ได้ด้วย --no-group dashboard)
+default-groups = ["dev", "dashboard"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+extend-exclude = ["src/julia"]  # package Julia: script Python ในนั้นเป็นตัวช่วย (fixture, prototype) ไม่ใช่โค้ดของ package abm
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "SIM",      # simplify
+    "NPY",      # numpy: NPY002 ห้ามใช้ global RNG (CLAUDE.md golden rule 5)
+    "ANN",      # type hints ทุก public function (CLAUDE.md conventions)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# test ที่ใช้เวลานาน (stylized facts) ข้ามเป็นค่าเริ่มต้น รันด้วย `pytest -m slow`
+addopts = "-ra --strict-markers --strict-config -m 'not slow'"
+markers = [
+    "slow: stylized facts และ test ที่ใช้เวลานาน (รันด้วย `pytest -m slow`)",
+]
+filterwarnings = ["error"]

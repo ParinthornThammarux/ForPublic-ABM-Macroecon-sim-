@@ -1,0 +1,14 @@
+# calibrated.toml ก่อนวันที่ 2026-12-10 = ปิด fire sale ของ firm ที่ล้ม (Plan.md §5.15) ที่ผู้ใช้สั่งเปิดเมื่อวันนั้น
+# ส่วนที่เหลือเหมือน calibrated.toml ทุกอย่าง (เปิดสินเชื่อครัวเรือน, PD, กลุ่มเจ้าของ ตั้งแต่ 2026-12-08)
+# ตัวเลขใน docs ที่วัดตั้งแต่ 2026-12-08 ถึงก่อน 2026-12-10 (facts 8/10 ข้อ 1, 2 ตก, rate_hike Q4–11 −3.5%, loss decomposition,
+# failure cycle) เป็นของฐานนี้ ทำซ้ำได้ด้วย:
+#   uv run python analysis/calibration/stylized_facts.py --config configs/variants/calibrated_no_fire_sale.toml --seeds 25
+extends = "calibrated_pre_recalibration.toml"  # ฐานก่อน calibrate ใหม่ 2026-12-11 (ตรึงไว้)
+
+[firms]
+fire_sale = false
+
+# shock ร่วมปิดด้วย (calibrated.toml เปิดตั้งแต่ 2026-12-11) เพื่อให้ฐานนี้ตรงกับก่อนวันนั้นทุกบิต
+[aggregate_shock]
+consumption_sigma = 0.0
+investment_sigma = 0.0

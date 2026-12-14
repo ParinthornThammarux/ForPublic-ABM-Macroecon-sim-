@@ -1,0 +1,6 @@
+# household: ทักษะ/ค่าจ้างต่างกันรายคน σ_k = 0.30 (Plan.md §5.18.6) บน calibrated_no_subagents.toml
+#   uv run abm run configs/variants/sub_agents/household_skill_030.toml --seed 42
+extends = "../calibrated_no_subagents.toml"
+
+[households]
+skill_dispersion = 0.30

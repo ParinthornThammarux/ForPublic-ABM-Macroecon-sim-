@@ -1,0 +1,11 @@
+# Scenario: ค่าเงินในประเทศอ่อนลง 10% ถาวร (Plan.md §5.8, §8 Phase 6) บนเศรษฐกิจเปิดแบบย่อ
+# ส่งออกเพิ่ม สัดส่วนนำเข้าลด และ CPI ขึ้นระยะสั้นผ่านราคาสินค้านำเข้า
+#   uv run abm experiment configs/scenarios/depreciation.toml --runs 25 --jobs 8
+# ฐานคือ calibrated_open.toml (= calibrated.toml + RoW; π* = 3.4%) ผลวัด 25 seed บนฐานปัจจุบัน (2026-12-02): GDP +2.3%✱,
+# ว่างงาน −2.2 จุด✱, ส่งออก +6–10%✱, นำเข้า −10–17%✱, CPI +2–5%✱ (Q4–11 / Q12–39)
+extends = "../variants/calibrated_open.toml"
+
+[[interventions]]
+parameter = "open_economy.exchange_rate_index"
+start = 300    # quarters: หลัง burn-in (300)
+value = 1.1    # e ↑ 10% จากค่าเริ่มต้น (1.0) ถาวร

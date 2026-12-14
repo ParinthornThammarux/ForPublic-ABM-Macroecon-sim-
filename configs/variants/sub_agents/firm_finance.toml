@@ -1,0 +1,8 @@
+# firm: หนี้และเงินฝากเริ่มต้นต่างกัน σ_L = σ_D = 0.15 (ค่าสูงสุดที่ผ่านทุก seed: 0.20 ทำให้ firm มีมูลค่าสุทธิติดลบตั้งแต่เริ่ม 2/8 seed)
+# sub-agent ของ Sector (Plan.md §5.18.5) บน calibrated.toml: ค่าทดสอบความไว ยังไม่ได้ calibrate ไม่ใช่ฐานของ scenario
+#   uv run abm run configs/variants/sub_agents/firm_finance.toml --seed 42
+extends = "../calibrated_no_subagents.toml"
+
+[firms]
+loan_dispersion = 0.15
+deposit_dispersion = 0.15

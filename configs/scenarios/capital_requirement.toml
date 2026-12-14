@@ -1,0 +1,19 @@
+# Scenario: เพิ่มเกณฑ์เงินกองทุนของ bank (Plan.md §5.3, §8 Phase 4)
+# บน calibrated.toml (2026-12-02: ค่าเริ่มต้นแบบ Caiani, CR มัธยฐาน ≈ 0.18) เกณฑ์ใหม่ 0.20 / 0.25 **จับจริง**
+# (ก่อน 2026-12-01 บน calibrated.toml เดิมที่ CR ≈ 7 ผลต่างจาก baseline = 0 ทุกตัวเลข)
+# ผลวัด 25 seed บนฐานปัจจุบัน (Δ เทียบ baseline): Q0–3 GDP −2.6%✱, investment −14.8%✱, สินเชื่อ/GDP −0.028✱;
+# Q4–11 GDP −0.5% (CI คร่อม 0), สินเชื่อ/GDP −0.027✱; CR ต่ำสุดของ bank +0.07 ถึง +0.10✱ ทุกช่วง; Q12–39 GDP +0.3% (CI คร่อม 0)
+# ผลเป็นการหดตัวระยะสั้นแล้วกลับ (ฐานเดิมที่ CR ≈ 0.23: Q4–11 GDP −2.1%, investment −12.9%)
+# (ค่านี้ขึ้นกับ φ, κ, ρ_b ที่ไม่ได้ calibrate จากข้อมูล: เป็นตัวอย่างของกลไก ไม่ใช่ตัวเลขนโยบาย) ลำดับสองรายการ
+# สำคัญ: เพิ่มเป้าก่อนขั้นต่ำ เพราะ validator ต้องให้ CR̄ ≤ CR* ทุกขณะ
+extends = "../calibrated.toml"
+
+[[interventions]]
+parameter = "banks.capital_ratio_target"
+start = 300
+value = 0.25
+
+[[interventions]]
+parameter = "banks.capital_ratio_min"
+start = 300
+value = 0.20

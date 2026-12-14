@@ -1,0 +1,106 @@
+# เป้าฝั่งการเงินของ ยูโรโซน: สร้างโดย analysis/calibration/fetch_financial_targets.py (ห้ามแก้มือ)
+[meta]
+country = "euro_area"
+retrieved = "2026-12-04"
+note = "ธนาคารเป็นแหล่งทุนหลักของ firm (สินเชื่อ NFC ต่อ GDP สูงกว่าสหรัฐฯ)"
+
+[[target]]
+metric = "loans_to_gdp"  # ตัวชี้วัดของโมเดล คูณ scale ก่อนเทียบ
+scale = 1.0
+lo = 0.33088
+hi = 0.48585
+mean = 0.3983
+window = "2010-2025"
+concept = "สินเชื่อของ MFI (ไม่รวม Eurosystem) ต่อ NFC คงค้าง / GDP รายปี (euro area 20)"
+series = "BSI.M.U2.N.A.A20.A.1.U2.2240.Z01.E / MNA.Q.Y.I9.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.V.N"
+source = "ECB Data Portal (BSI, MNA)"
+scored = true
+comparability = "ตรงกับ loans_to_gdp ของโมเดล (สินเชื่อ bank → firm ต่อ GDP รายปี)"
+
+[[target]]
+metric = "government_debt_to_gdp"  # ตัวชี้วัดของโมเดล คูณ scale ก่อนเทียบ
+scale = 1.0
+lo = 0.831
+hi = 0.959
+mean = 0.88907
+window = "2010-2024"
+concept = "หนี้รัฐบาลทั่วไป (gross) / GDP; โมเดลวัดหนี้สุทธิของรัฐ (−สินทรัพย์สุทธิ) จึงเป็นขอบล่างของ gross"
+series = "GGXWDG_NGDP/EURO"
+source = "https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP (GGXWDG_NGDP)"
+scored = true
+comparability = "gross ของ IMF สูงกว่าหนี้สุทธิของโมเดล"
+
+[[reference]]
+metric = "npl_ratio_nfc"
+value = 0.0352
+concept = "NPL ratio ของสินเชื่อ NFC (stock ที่ค้างอยู่ / สินเชื่อทั้งหมด) Q4 2024 significant institutions"
+source = "https://www.bankingsupervision.europa.eu/press/pr/date/2025/html/ssm.pr250320~d59cb011c5.en.html"
+quote = "the NPL ratio for loans to non-financial corporations (NFCs) was 3.52%"
+not_scored_because = "เป็น stock ไม่ใช่ flow การผิดนัดต่อปี โมเดลไม่มี NPL stock"
+
+[[reference]]
+metric = "cet1_ratio"
+value = 0.1586
+concept = "CET1 / risk-weighted assets รวม significant institutions Q4 2024"
+source = "https://www.bankingsupervision.europa.eu/press/pr/date/2025/html/ssm.pr250320~d59cb011c5.en.html"
+quote = "The aggregate Common Equity Tier 1 (CET1) ratio stood at 15.86%"
+not_scored_because = "ถ่วงน้ำหนักความเสี่ยง ต่างจาก NW/loans ของโมเดล"
+
+[[gap]]
+item = "อัตราผิดนัด/charge-off แบบ flow"
+why = "ECB ไม่ได้เผยแพร่ charge-off ของสินเชื่อ NFC เป็นอนุกรมที่หาเจอ"
+
+[[gap]]
+item = "LGD"
+why = "รายงาน EBA benchmarking มีแต่รูปกราฟ ไม่ได้ให้ระดับ LGD ของ corporate ในข้อความ"
+
+[[gap]]
+item = "อัตราล้มละลายของ firm"
+why = "ยังไม่ได้ดึงข้อมูล Eurostat"
+
+[[input]]
+parameter = "banks.loan_spread_annual"
+value = 0.017684
+concept = "ต้นทุนการกู้ของ NFC (บริษัท) ลบ MRO เฉลี่ยรายเดือน 2010–2025"
+series = "MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N − FM.B.U2.EUR.4F.KR.MRR_FR.LEV"
+source = "ECB Data Portal (MIR, FM)"
+
+[[input]]
+parameter = "banks.deposit_spread_annual"
+value = 0.0072314
+concept = "MRO ลบดอกเบี้ยเงินฝากเมื่อทวงถามของครัวเรือน เฉลี่ยรายเดือน 2010–2025"
+series = "FM.B.U2.EUR.4F.KR.MRR_FR.LEV − MIR.M.U2.B.L21.A.R.A.2250.EUR.N"
+source = "ECB Data Portal (MIR, FM)"
+
+[[reference]]
+metric = "deposit_beta_nfc_2005-2008"
+value = 0.529
+concept = "Δดอกเบี้ยเงินฝากทวงถามใหม่ของNFC (บริษัท) / ΔMRO รอบขึ้นดอกเบี้ย 2005-2008 (MRO +2.25 จุด; หน้าต่างก่อน 2005-09..2005-11 หลัง 2008-07..2008-09)"
+series = "MIR.M.U2.B.L21.A.R.A.2240.EUR.N / FM.B.U2.EUR.4F.KR.MRR_FR.LEV และ MRR_MBR.LEV (MBR ก่อน ต.ค. 2008)"
+source = "ECB Data Portal (MIR, FM)"
+not_scored_because = "โมเดลไม่มี metric นี้ (วัดจาก pass-through ของโมเดลใน scenario rate_hike แทน)"
+
+[[reference]]
+metric = "deposit_beta_households_2005-2008"
+value = 0.265
+concept = "Δดอกเบี้ยเงินฝากทวงถามใหม่ของครัวเรือน / ΔMRO รอบขึ้นดอกเบี้ย 2005-2008 (MRO +2.25 จุด; หน้าต่างก่อน 2005-09..2005-11 หลัง 2008-07..2008-09)"
+series = "MIR.M.U2.B.L21.A.R.A.2250.EUR.N / FM.B.U2.EUR.4F.KR.MRR_FR.LEV และ MRR_MBR.LEV (MBR ก่อน ต.ค. 2008)"
+source = "ECB Data Portal (MIR, FM)"
+not_scored_because = "โมเดลไม่มี metric นี้ (วัดจาก pass-through ของโมเดลใน scenario rate_hike แทน)"
+
+[[reference]]
+metric = "deposit_beta_nfc_2021-2024"
+value = 0.208
+concept = "Δดอกเบี้ยเงินฝากทวงถามใหม่ของNFC (บริษัท) / ΔMRO รอบขึ้นดอกเบี้ย 2021-2024 (MRO +4.50 จุด; หน้าต่างก่อน 2021-10..2021-12 หลัง 2024-01..2024-03)"
+series = "MIR.M.U2.B.L21.A.R.A.2240.EUR.N / FM.B.U2.EUR.4F.KR.MRR_FR.LEV และ MRR_MBR.LEV (MBR ก่อน ต.ค. 2008)"
+source = "ECB Data Portal (MIR, FM)"
+not_scored_because = "โมเดลไม่มี metric นี้ (วัดจาก pass-through ของโมเดลใน scenario rate_hike แทน)"
+
+[[reference]]
+metric = "deposit_beta_households_2021-2024"
+value = 0.0837
+concept = "Δดอกเบี้ยเงินฝากทวงถามใหม่ของครัวเรือน / ΔMRO รอบขึ้นดอกเบี้ย 2021-2024 (MRO +4.50 จุด; หน้าต่างก่อน 2021-10..2021-12 หลัง 2024-01..2024-03)"
+series = "MIR.M.U2.B.L21.A.R.A.2250.EUR.N / FM.B.U2.EUR.4F.KR.MRR_FR.LEV และ MRR_MBR.LEV (MBR ก่อน ต.ค. 2008)"
+source = "ECB Data Portal (MIR, FM)"
+not_scored_because = "โมเดลไม่มี metric นี้ (วัดจาก pass-through ของโมเดลใน scenario rate_hike แทน)"
+

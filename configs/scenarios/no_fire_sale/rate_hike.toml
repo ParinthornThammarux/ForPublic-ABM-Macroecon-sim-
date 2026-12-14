@@ -1,0 +1,11 @@
+# สำเนาของ scenarios/rate_hike.toml บนฐานก่อน 2026-12-10 (ปิด fire sale: variants/calibrated_no_fire_sale.toml) ใช้เป็น control ของ
+# robustness ที่เปิด fire sale (configs/robustness/policy_no_fire_sale.toml) intervention ซ้ำของเดิมทุกตัว
+# Scenario: ขึ้น policy rate 2pp ถาวร (Plan.md §5.7, §8 Phase 4)
+# decomposition ตามช่องทางส่งผ่าน: uv run python analysis/policy/channel_decomposition.py configs/scenarios/rate_hike.toml
+# ขนาด +2 จุดเทียบ policy rate ของฐาน (calibrated.toml: 1.67% → 3.67%) ตรวจโดย tests/experiments/test_scenarios.py::TestShockSizes
+extends = "../../variants/calibrated_no_fire_sale.toml"
+
+[[interventions]]
+parameter = "central_bank.policy_rate_annual"
+start = 300    # quarters: หลัง burn-in (300)
+value = 0.0367483   # จาก 0.0167483 ถาวร (+2 จุด)

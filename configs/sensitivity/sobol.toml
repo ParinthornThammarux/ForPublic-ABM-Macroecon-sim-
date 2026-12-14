@@ -1,0 +1,156 @@
+# Sobol indices ของ 19 parameter ที่ Morris จัดว่ามีอิทธิพลสูงทั้งช่องเต็มและช่องหด (docs/validation/morris_screening.md)
+# ช่องหดครึ่งเดียวรอบ baseline N = 64 → 64 × (19 + 2) = 1,344 จุด × 2 seed
+#   uv run abm sensitivity configs/sensitivity/sobol.toml
+# ไม่รวม: ขนาดประชากร, parameter ที่ไม่ active ใน baseline (กฎ fiscal/Taylor, wage_unemployment_threshold,
+# procurement_units, insured_deposit_limit), กฎแบบ categorical และตัวเลขที่เป็นหน่วยวัด (initial.wage)
+# ใช้ median สำหรับสัดส่วนที่ล้นได้เมื่อตัวหาร → 0 (เช่น capital ratio ตอนไม่มีสินเชื่อ)
+# ขนาดลดลงเพื่อให้รันได้ในเวลาไม่กี่นาที (ผลที่ขนาดเป้าหมายอาจต่างเล็กน้อย: Plan.md §7.5 ข้อจำกัด ก)
+name = "sobol_robust19"
+base = "../baseline.toml"
+method = "sobol"
+n_samples = 64
+trajectories = 10
+levels = 4
+seeds = [1, 2]
+sample_seed = 0
+range_scale = 0.5
+influence_threshold = 0.5
+outputs = [
+    "mean:unemployment_rate",
+    "mean:inflation_yoy",
+    "mean:gdp_real",
+    "mean:markup_mean",
+    "mean:utilization_mean",
+    "median:loans_to_gdp",
+    "median:government_debt_to_gdp",
+    "mean:firm_failure_rate",
+    "median:bank_leverage",
+    "mean:income_gini",
+    "moment:sigma_y",
+    "moment:sigma_i_rel",
+    "moment:autocorrelation_y",
+]
+
+[overrides.simulation]
+periods = 300
+burn_in = 100
+
+[overrides.population]
+n_households = 1500
+n_cfirms = 50
+n_kfirms = 10
+n_banks = 5
+
+[[parameters]]
+name = "firms.labor_productivity"
+low = 0.8
+high = 1.25
+reason = "ผลิตภาพแรงงานของ C-firm ในเศรษฐกิจที่ไม่มีทุน (ไม่ใช้ใน baseline: ทุนกำหนด): ±25%"
+
+[[parameters]]
+name = "firms.liquidity_buffer"
+low = 0.0
+high = 0.5
+reason = "ส่วนสำรองสภาพคล่อง 0–50% ของ wage bill (ฐาน 0)"
+
+[[parameters]]
+name = "firms.dividend_payout"
+low = 0.6
+high = 1.0
+reason = "ρ_f: Caiani 0.9; ρ = 1 ทำให้ growth ไม่ทำงาน (Plan §5.12) จึงรวมถึง 1.0 เพื่อวัดผล"
+
+[[parameters]]
+name = "firms.wage_indexation_annual"
+low = 0.0
+high = 0.05
+reason = "nominal growth 0–5% ต่อปี (ฐาน 3%)"
+
+[[parameters]]
+name = "firms.capital_labor_ratio"
+low = 4.0
+high = 9.0
+reason = "ทุนต่อคนงานตอนเริ่ม (ฐาน 6.4)"
+
+[[parameters]]
+name = "firms.capital_duration"
+low = 12
+high = 28
+reason = "อายุทุน κ: Caiani 20 ไตรมาส"
+
+[[parameters]]
+name = "firms.investment_profit_weight"
+low = 0.005
+high = 0.03
+reason = "γ₁ ของกฎ investment (ฐาน 0.01)"
+
+[[parameters]]
+name = "firms.capital_good_productivity"
+low = 1.5
+high = 3.0
+reason = "μ_N ของ K-firm (ฐาน 2.0)"
+
+[[parameters]]
+name = "firms.capital_firm_markup"
+low = 0.03
+high = 0.15
+reason = "markup เริ่มต้นของ K-firm (ฐาน 0.075)"
+
+[[parameters]]
+name = "households.propensity_to_consume_income"
+low = 0.75
+high = 1.0
+reason = "α₁: ฐาน 0.9"
+
+[[parameters]]
+name = "government.income_tax_rate"
+low = 0.15
+high = 0.25
+reason = "τ_w ±25% (ฐาน 0.2): กว้างกว่านี้ steady state เริ่มต้นไม่มี markup เป็นบวก (§5.9)"
+
+[[parameters]]
+name = "government.benefit_replacement_rate"
+low = 0.2
+high = 0.6
+reason = "อัตราชดเชยการว่างงาน (ฐาน 0.4)"
+
+[[parameters]]
+name = "government.public_employment_share"
+low = 0.15
+high = 0.25
+reason = "สัดส่วนข้าราชการ ±25% (ฐาน 0.2): แคบกว่าช่วงที่ initialization ทำได้ (§5.9)"
+
+[[parameters]]
+name = "banks.loan_term"
+low = 4
+high = 16
+reason = "η เงินกู้ค่าจ้าง (Caiani 20; ฐาน 8)"
+
+[[parameters]]
+name = "banks.dividend_payout"
+low = 0.3
+high = 1.0
+reason = "ρ_b (Caiani 0.6; ฐาน 0.6)"
+
+[[parameters]]
+name = "central_bank.policy_rate_annual"
+low = 0.01
+high = 0.06
+reason = "นโยบายดอกเบี้ย (ฐาน 3%/ปี) — กฎ fixed"
+
+[[parameters]]
+name = "initial.unemployment_rate"
+low = 0.04
+high = 0.12
+reason = "u เริ่มต้น (ฐาน 8%): ควรถูกลืมหลัง burn-in"
+
+[[parameters]]
+name = "initial.firm_deposit_to_wage_bill"
+low = 0.5
+high = 1.5
+reason = "เงินฝาก firm เริ่มต้นเทียบ wage bill (ฐาน 1)"
+
+[[parameters]]
+name = "initial.loan_to_wage_bill"
+low = 0.1
+high = 0.6
+reason = "เงินกู้เริ่มต้นเทียบ wage bill (ฐาน 0.3)"

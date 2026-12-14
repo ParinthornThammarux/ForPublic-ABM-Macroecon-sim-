@@ -1,0 +1,7 @@
+# bank: ส่วนต่างอัตราเงินกู้ต่างกัน σ_μ = 0.5%/ปี
+# sub-agent ของ Sector (Plan.md §5.18) บน calibrated.toml: ค่าทดสอบความไว ยังไม่ได้ calibrate ไม่ใช่ฐานของ scenario
+#   uv run abm run configs/variants/sub_agents/bank_spread.toml --seed 42
+extends = "../calibrated_no_subagents.toml"
+
+[banks]
+loan_spread_dispersion_annual = 0.005

@@ -1,0 +1,46 @@
+# **ฐานเดิมของ scenario ที่ยังไม่เปิด sub-agent (Plan.md §5.18)** = calibrated.toml ทุกบิตก่อน 2026-12-06
+# แยกไฟล์ไว้เพราะ (1) golden test ของ Python core เดิมต้องตรงทุกบิต (2) variant ที่รายงานผลไว้บนฐานนี้ (open, credit_pd*) ต้องไม่เปลี่ยน
+# (3) sub_agents/*.toml ต้องทดสอบทีละตัวบนฐานที่ไม่มี sub-agent
+# **ฐานของ scenario (เปลี่ยนจาก calibrated_legacy.toml เมื่อ 2026-12-02 โดยผู้ใช้ตัดสินใจ; เดิมไฟล์นี้ชื่อ calibrated_caiani.toml)**
+# calibrated_caiani_init.toml + parameter ที่ calibrate ซ้ำ รอบสอง (Plan.md §5.9.1, §7.3.1, docs/calibration/financial_structure.md §10.8–10.9)
+#   uv run abm run configs/calibrated.toml --seed 42
+# ที่มา: analysis/calibration/calibrate.py configs/calibration/caiani_init_r2.toml (เริ่มจาก calibrated_caiani_credit.toml: LHS 150 +
+# ปรับรอบ 3 × 100 จุด × 4 seed ที่ขนาดลดลง) ผู้สมัคร 9 ตัวตรวจที่ขนาดเป้าหมาย 8 seed แล้วตัวที่เลือก (แถว 30) ยืนยัน 25 seed
+# แทนผลรอบแรกของไฟล์นี้ (facts 10/10 แต่สินเชื่อ/GDP 0.203, CR 0.149)
+# ผล (25 seed, 600 ไตรมาส, วัดช่วง 300–600): stylized facts **10/10** (ข้อ 3 Phillips ผ่าน 100% ของ seed),
+# สินเชื่อ/GDP 0.258 (calibrated.toml 0.085, Caiani 0.296), หนี้รัฐ/GDP 0.256 (0.565, 0.370), CR มัธยฐาน 0.181 (0.22, 0.18),
+# firm ล้ม 0.14%/ปี โดย C-firm 4.1 ราย/run, ว่างงาน 5.0%, inflation 3.4%, bank ไม่ล้ม
+# ข้อจำกัด: ไม่ได้ calibrate จากข้อมูล (parameter 20 ตัวหาจากการค้นหาให้ผ่าน facts) ความนิ่งเกิน 600 ไตรมาสยังไม่ได้ตรวจเต็ม
+extends = "calibrated_caiani_init.toml"
+
+[firms]
+labor_productivity = 1.03735
+liquidity_buffer = 0.177987
+dividend_payout = 0.666741
+wage_indexation_annual = 0.0334207
+capital_labor_ratio = 7.21616
+capital_duration = 21
+investment_profit_weight = 0.0147909
+capital_good_productivity = 1.94129
+capital_firm_markup = 0.113278
+liquidity_payout = 0.0706929
+liquidity_target = 2.23589
+
+[households]
+propensity_to_consume_income = 0.960833
+
+[government]
+income_tax_rate = 0.187414
+benefit_replacement_rate = 0.329142
+public_employment_share = 0.197416
+
+[banks]
+loan_term = 13
+dividend_payout = 0.886828
+max_firm_leverage = 0.856856
+
+[central_bank]
+policy_rate_annual = 0.0167483
+
+[initial]
+loan_to_wage_bill = 2.38512

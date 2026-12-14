@@ -1,0 +1,14 @@
+# calibrated.toml + RoW แบบย่อ (Plan.md §5.8, Phase 6) — ไม่ทับ calibrated.toml
+#   uv run abm run configs/variants/calibrated_open.toml --seed 42
+# **ย้ายมาอยู่บนฐานใหม่ (calibrated.toml แบบ Caiani) เมื่อ 2026-12-02** เดิมสืบทอด calibrated_legacy.toml (ผลเดิม 9/10 ข้อ
+# ตกข้อ 7: docs/calibration/calibration_phase8.md หัวข้อเศรษฐกิจเปิด) ผลบนฐานใหม่ดูใน Plan.md §10
+# foreign_inflation_annual ตั้งเท่า inflation เฉลี่ยของ calibrated.toml (≈ 3.4% ต่อปี: stylized_facts.py 25 seed)
+# เพื่อให้ real exchange rate ไม่เลื่อนเองตามเวลา (ถ้าต่ำกว่านี้ q ลด → นำเข้าเพิ่ม → ขาดดุลถาวร: §5.8)
+# parameter ของการค้า (η_x, η_m, m̄, m^max) ยังเป็นค่าชั่วคราวของ Plan.md §5.6 ไม่ได้ calibrate กับข้อมูล
+# (generic economy: ไม่มีข้อมูลประเทศ) ยังไม่ได้ค้นหา parameter ซ้ำบนฐานใหม่ (configs/calibration/phase6_open.toml
+# ยังเริ่มจากไฟล์นี้แต่ผลเดิมเป็นของฐานเดิม)
+extends = "calibrated_no_subagents.toml"
+
+[open_economy]
+enabled = true
+foreign_inflation_annual = 0.034

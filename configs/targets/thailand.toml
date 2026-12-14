@@ -1,0 +1,56 @@
+# เป้าฝั่งการเงินของ ไทย: สร้างโดย analysis/calibration/fetch_financial_targets.py (ห้ามแก้มือ)
+[meta]
+country = "thailand"
+retrieved = "2026-12-04"
+note = "ข้อมูลฝั่งสินเชื่อธุรกิจของ BOT เปิดเผยได้น้อยกว่าสองประเทศแรก ส่วนใหญ่เป็นตัวเลขอ้างอิง"
+
+[[target]]
+metric = "government_debt_to_gdp"  # ตัวชี้วัดของโมเดล คูณ scale ก่อนเทียบ
+scale = 1.0
+lo = 0.391
+hi = 0.629
+mean = 0.47253
+window = "2010-2024"
+concept = "หนี้รัฐบาลทั่วไป (gross) / GDP; โมเดลวัดหนี้สุทธิของรัฐ (−สินทรัพย์สุทธิ) จึงเป็นขอบล่างของ gross"
+series = "GGXWDG_NGDP/THA"
+source = "https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP (GGXWDG_NGDP)"
+scored = true
+comparability = "gross ของ IMF สูงกว่าหนี้สุทธิของโมเดล"
+
+[[target]]
+metric = "loans_to_gdp"  # ตัวชี้วัดของโมเดล คูณ scale ก่อนเทียบ
+scale = 1.0
+lo = 0.70175
+hi = 0.877
+mean = 0.78108
+window = "2010-2025"
+concept = "สินเชื่อทุกผู้ให้กู้ (รวมตราสารหนี้ของ firm และข้ามพรมแดน) ต่อ NFC / GDP"
+series = "WS_TC Q.TH.N.A.M.770.A"
+source = "BIS total credit statistics"
+scored = false
+comparability = "ขอบบนเท่านั้น: สินเชื่อธนาคารต่อ firm น้อยกว่านี้ จึงไม่ให้คะแนน"
+
+[[reference]]
+metric = "npl_ratio_banking_system"
+value = 0.0278
+concept = "NPL (stage 3) / สินเชื่อทั้งระบบธนาคารพาณิชย์ไทย Q4 2024"
+source = "https://www.bot.or.th/en/news-and-media/news/news-20250218.html"
+quote = "reducing the NPL ratio to 2.78%"
+not_scored_because = "เป็น stock และรวมสินเชื่อครัวเรือน โมเดลไม่มี NPL stock"
+
+[[gap]]
+item = "อัตราผิดนัด/charge-off แบบ flow"
+why = "ยังไม่พบอนุกรมสาธารณะของ BOT ที่ดึงได้ด้วยโปรแกรม"
+
+[[gap]]
+item = "สินเชื่อธนาคารต่อ firm / GDP"
+why = "ยังไม่พบตัวเลขสินเชื่อธุรกิจของธนาคารพาณิชย์ที่ยืนยันจากต้นทาง"
+
+[[gap]]
+item = "LGD"
+why = "ไม่พบข้อมูลสาธารณะ"
+
+[[gap]]
+item = "อัตราล้มละลายของ firm"
+why = "ยังไม่ได้ดึงข้อมูล"
+

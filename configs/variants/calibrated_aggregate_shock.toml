@@ -1,0 +1,12 @@
+# ผู้สมัคร calibrate shock ร่วมของการบริโภค (Plan.md §5.22): ρ_z = 0.9, sd(z) = 0.02
+# เลือกด้วย analysis/validation/aggregate_shock_calibration.py
+# (เกณฑ์: docs/features/aggregate_shock.md)
+# **ไม่ผ่าน O3** (σ(C)/σ(Y) = 1.17): ผลตรวจครบอยู่ใน docs/validation/out_of_sample.md ท้ายไฟล์
+# ตัวที่ผ่านเกณฑ์ขั้นที่ 2 (เพิ่ม shock ของแผนลงทุน) คือ calibrated_aggregate_shock_investment.toml
+extends = "calibrated_pre_recalibration.toml"  # ฐานก่อน calibrate ใหม่ 2026-12-11 (ตรึงไว้)
+
+# ตรึง shock การบริโภคตัวเดียว: calibrated.toml เปิดแผนลงทุนด้วยตั้งแต่ 2026-12-11 (ตัวเลขใน docs ของผู้สมัครนี้วัดก่อนวันนั้น)
+[aggregate_shock]
+consumption_sigma = 0.008718
+consumption_persistence = 0.9
+investment_sigma = 0.0

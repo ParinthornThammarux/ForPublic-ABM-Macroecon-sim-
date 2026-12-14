@@ -1,0 +1,10 @@
+# calibrated.toml + การคัดสินเชื่อด้วย PD แบบ Caiani (Plan.md §5.17) — ไม่ทับ calibrated.toml
+#   uv run abm run configs/variants/calibrated_credit_pd.toml --seed 42
+# ς_c, ς_k ไม่ระบุ = หาจาก OCF/ds ของ steady state เริ่มต้นให้ pr^D = 1% (A.49–A.50)
+# ผลทดลอง 2026-12-03 (docs/features/credit_pd.md): facts 9/10 (ตกข้อ 1), K-firm ถูกคัดจนขาดสินเชื่อหมุนเวียน
+# **ล่มแบบสองสถานะ 5 / 24 seed** ก่อนใช้ให้ดู calibrated_credit_pd_consumption.toml ยังไม่ได้ calibrate ซ้ำ
+# ทางออกของ K-firm ขาดสินเชื่อ: calibrated_credit_pd_expected.toml (OCF ที่คาด) ผลยืนยัน 100 seed: docs/features/credit_pd.md
+extends = "calibrated_no_subagents.toml"
+
+[banks]
+credit_rationing = "pd"

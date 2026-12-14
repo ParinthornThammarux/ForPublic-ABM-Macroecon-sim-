@@ -1,0 +1,17 @@
+# calibrated.toml + ค่าเริ่มต้นแบบ Caiani et al. (2016) (Plan.md §5.9, docs/calibration/financial_structure.md §10.5)
+#   uv run abm run configs/variants/calibrated_caiani_init.toml --seed 42
+# เปิดตัวเลือกที่ปิดไว้ 3 ตัว (ผลเดิมตรงทุกบิตเมื่อปิด): หนี้เริ่มต้นอยู่ที่ C-firm (2.5 เท่าของ wage bill, K-firm 0.26:
+# Caiani Table 1), หนี้ของ C-firm ผ่อน 20 ไตรมาสเหมือนเงินกู้ลงทุน (ไม่ทำให้ profit rate เริ่มต้นติดลบ) และ bank นับมูลค่าทุนใน
+# NW เมื่อวัด leverage ของ firm (ไม่งั้น C-firm ที่หนี้ ≈ ทุนถูกปฏิเสธทั้งหมด)
+# ผล (6 seed, 600 ไตรมาส, วัดช่วง 300–600): สินเชื่อ/GDP 0.207 (calibrated 0.086, Caiani 0.296), หนี้รัฐ/GDP 0.43 (0.565, 0.37),
+# CR มัธยฐาน 0.14 (0.22, 0.18), ว่างงาน ณ ไตรมาส 1 = 8.6% (ไม่มี transient), firm ล้ม 0.29%/ปี, stylized facts 9/10 (ข้อ 3 Phillips ตก)
+# **ยังไม่ได้ calibrate ใหม่** parameter ที่เหลือ calibrate ไว้กับโครงสร้างการเงินเดิม และยังไม่ได้รัน 25 seed / docking / robustness
+extends = "calibrated_legacy.toml"
+
+[initial]
+loan_to_wage_bill = 2.5
+loan_to_wage_bill_capital_firms = 0.26
+consumption_loan_term = 20
+
+[banks]
+leverage_includes_capital = true

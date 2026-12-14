@@ -1,0 +1,7 @@
+# household: อัตราออมต่างกัน σ_s = 0.5
+# sub-agent ของ Sector (Plan.md §5.18) บน calibrated.toml: ค่าทดสอบความไว ยังไม่ได้ calibrate ไม่ใช่ฐานของ scenario
+#   uv run abm run configs/variants/sub_agents/household_saving.toml --seed 42
+extends = "../calibrated_no_subagents.toml"
+
+[households]
+saving_dispersion = 0.5

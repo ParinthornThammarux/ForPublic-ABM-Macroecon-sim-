@@ -1,0 +1,40 @@
+# Baseline config (Phase 5: capital sector & investment)
+# ทุกค่าที่นี่ต้องมี schema ใน src/abm/config.py (หน่วย, default, แหล่งอ้างอิง)
+# ค่าเป็นค่าชั่วคราวตาม Plan.md §5.6 ยังไม่ผ่านการ calibrate (Phase 8)
+
+[simulation]
+periods = 600   # quarters
+burn_in = 200   # quarters ที่ตัดทิ้งก่อนวิเคราะห์
+check_sfc_invariants = true
+
+[population]
+n_households = 3000
+n_cfirms = 100
+n_kfirms = 20   # Phase 5: มี capital sector (0 = เศรษฐกิจของ Phase 2–4 ที่ไม่มีทุน)
+n_banks = 10
+
+[government]
+public_employment_share = 0.20   # Plan.md §5.6 ใช้ 0.15: ดูเหตุผลใน config.py และ Plan.md §5.9
+
+[firms]
+# Caiani et al. (2016): ขนาด shock ของ markup มีค่าเฉลี่ย 0.0075 = U(0, 0.015) ที่ 0.05 (ค่าเดิมของ Plan)
+# เศรษฐกิจที่มีทุนไหลออกจากสมดุลเร็วเกินไป (Plan.md §5.12 ผล sensitivity)
+markup_shock_max = 0.01
+# กฎ markup แบบสัดส่วนกับช่องว่างสต็อก (Plan.md §5.14, docs/archive/drift_after_600.md): กฎสองสถานะเดิมมี drift ขึ้น
+# เพราะสต็อกเบ้ (firm 53% อยู่ใต้เป้า) ทำให้ u และ markup ไหลขึ้นหลังไตรมาส ~600 ที่ δ_μ = 0.015 กฎ gap
+# ทำให้ stylized facts ตก 8/10 จึงลดเป็น 0.01 (shock ≥ 0.025 แย่กว่า) docking ใช้ config ของตัวเอง (กฎเดิมของ Caiani)
+markup_rule = "gap"
+markup_gap_floor = -3.0
+# nominal growth 3% ต่อปี (Caiani g_SS = 0.0075 ต่อไตรมาส) ทำให้ความต้องการเงินทุนโตเกินกำไรสะสม
+# จึงคืน payout เป็นค่าของ Plan ได้ (Plan.md §5.12: ที่ไม่มี growth สินเชื่อหายหมด)
+wage_indexation_annual = 0.03
+# firm ที่ไม่มีพนักงานและไม่มีตำแหน่งว่างลดค่าจ้างเสนอ: แก้ absorbing state ของ K-firm ที่ค้างว่าง >70 ไตรมาส
+# (Plan.md §5.1, §5.12) ผลวัด 25 seed: Phillips corr −0.03 → −0.19, docking ยัง 15/15, facts ยัง 10/10
+idle_wage_cut = true
+dividend_payout = 0.9   # ρ_f
+
+[banks]
+dividend_payout = 0.6   # ρ_b
+
+[initial]
+unemployment_rate = 0.08

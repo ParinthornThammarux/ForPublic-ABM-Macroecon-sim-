@@ -1,0 +1,185 @@
+# รอบสิบเอ็ด (2026-12-13, ผู้ใช้สั่ง): ลด CR ของ bank ของฐาน r10 จุด 119 ให้ capital requirement กลับมาจับ
+# ทำไม: ฐานจุด 119 (calibrated.toml ตั้งแต่ 2026-12-12) CR 0.36 สูงกว่าเกณฑ์ใหม่ของ scenario capital_requirement (ขั้นต่ำ 0.20 / เป้า 0.25)
+# scenario นั้นจึงไม่มีผล (pytest -m slow: test_the_capital_requirement_binds… ล้ม) ผู้ใช้เลือกแก้ที่ฐาน ไม่ใช่เลื่อนเกณฑ์ของ scenario
+# วินิจฉัยจาก r10 (501 จุด): 25 จาก 46 จุดที่ผ่านเป้าระดับมี CR ≤ 0.24 อยู่แล้ว ตัวคุม CR = ปันผลของ bank (Spearman −0.81) และ policy rate (+0.57)
+#   แต่จุด CR ต่ำที่นิ่งทุกจุด (2, 18, 1, 10, 32, 5, 134, 13) ตก facts ข้อ 7 ที่ ×5 (corr(ล้ม, GDP) +0.01 ถึง +0.03) จุดที่ผ่านข้อ 7 (119, 205, 230, 308)
+#   มี policy rate สูง (2.7–3.9%) จึงกำไร bank สูงและ CR 0.27–0.36 และ σ(I)/σ(Y) 6.9–7.5 (ข้อแลก CR กับข้อ 7 ผ่าน policy rate)
+#   loss เดิมลงโทษ CR นอกช่อง 0.15–0.21 แบบส่วนต่างสัมบูรณ์กำลังสอง (จุด 119: 0.23 × financial_weight) เบาเกินจะคานกับเป้าอื่น
+# เปลี่ยนจาก r10:
+#   1. ฐาน = calibrated.toml ปัจจุบัน (r10 จุด 119) แทน variants/calibrated_wc4_theta75.toml (regularization ดึงเข้าหาจุด 119)
+#   2. bank_capital_ratio_max = 0.24 ใน loss (LevelTargets ใหม่: โทษ cap_weight × (CR/0.24 − 1)² แบบเพดานอัตราล้ม)
+#   3. ขนาด shock ของแผนลงทุนและการบริโภคเข้าช่วงค้นหา: r10 ไม่มีจุดผ่านเกณฑ์ครบแม้ไม่มีเพดาน CR (ทุกจุดที่ผ่านข้อ 7 มี σ(I)/σ(Y) > 6.8)
+#      ถ้าไม่เปิดตัวนี้ การเพิ่มเพดาน CR อย่างเดียวแทบแน่นอนว่าไม่มีจุดผ่าน
+#   ส่วนอื่น (ช่วงของ 19 parameter, เป้าระดับ, seed, จำนวนจุด) เหมือน r10 ทุกข้อ
+# เกณฑ์รับจุด (ตั้งก่อนรัน ห้ามปรับหลังเห็นผล) = (ก)–(จ) ของ r10 + (ง) เพิ่มเพดาน CR:
+#   (ก) นิ่งถึง 1,200 ไตรมาส ตามเกณฑ์เดิมของ stationarity_check.py (seed 201–204)
+#   (ข) ×5 seed 101–112: รันได้ทุก seed, facts 10/10 จากค่าเฉลี่ย, autocorr GDP > 0.6 ใน ≥ 75% ของ seed
+#   (ค) ×1 seed 101–125: 0.00175 ≤ firm ล้ม ≤ 0.010 ต่อ firm-ไตรมาส และ σ(I)/σ(Y) ≤ 6.8
+#   (ง) ×1 seed 101–125: หนี้รัฐ/GDP ≥ 0.15, สินเชื่อ firm/GDP ≥ 0.20 และ **0.12 ≤ CR ≤ 0.24**
+#   (จ) ว่างงาน ≤ 8% ทั้งที่ ×1 seed 101–125 และช่วงปลาย 900–1,200 ของขั้น 2 (u_late, seed 201–204)
+# ขั้น 2: 15 จุดแรก + จุดที่ผ่านขั้น 1 (ไม่ไหล, สินเชื่อ ≥ 0.20, 0.175% ≤ ล้ม ≤ 0.9%, ว่างงาน ≤ 8%, **CR ≤ 0.24**)
+# ขั้น 3: จุดที่ผ่าน (ก), u_late ≤ 8%, ล้มช่วงปลาย ≥ 0.175% และ **CR ช่วงปลาย ≤ 0.24** ผ่านหลายจุด: เลือก loss_levels ต่ำสุด
+#   ไม่มีจุดผ่าน: คง r10 จุด 119 แล้วรายงาน
+# ความเสี่ยงที่รู้ก่อนรัน: (1) ข้อแลก CR กับข้อ 7 ผ่าน policy rate อาจยังอยู่ (ทางที่หวัง: ปันผล bank สูงคู่กับ policy rate สูง)
+#   (2) ลด σ_ζ ลดแอมพลิจูดของวัฏจักร ซึ่งไม่อยู่ในเกณฑ์ (ห้าม calibrate σ(GDP) ที่ N เล็กโดยไม่แยก noise: Plan.md §10.3) จะรายงานแยก
+#   uv run python analysis/calibration/calibrate.py configs/calibration/hhcredit_r11.toml --jobs 10 \
+#       --out outputs/calibration-hhcredit-r11 --extends ../../configs/variants/calibrated_r10_point119.toml
+name = "hhcredit_r11"
+base = "../variants/calibrated_r10_point119.toml"
+seeds = [1, 2, 3, 4]
+range_scale = 1.0
+n_initial = 200
+n_refine_rounds = 3
+n_refine_points = 100
+top_k = 10
+refine_sd = 0.15
+regularization = 0.05
+sample_seed = 0
+excluded_facts = ["f1_autocorrelation", "f3_phillips"]
+
+[levels]
+credit_to_gdp_center = 0.296      # สินเชื่อ firm/GDP (loans_to_gdp ไม่รวมสินเชื่อครัวเรือน)
+credit_to_gdp_half_width = 0.05
+bank_capital_ratio_center = 0.18
+bank_capital_ratio_half_width = 0.03
+debt_to_gdp_center = 0.37
+debt_to_gdp_half_width = 0.10
+bank_capital_drift_max = 0.04
+failure_drift_max = 0.15
+stationarity_weight = 30.0
+financial_weight = 10.0
+failure_rate_min = 0.00175         # พื้น: UK insolvency เฉลี่ย 0.7%/ปี (2001–2026, ตัวส่วนรวมบริษัทไม่ดำเนินกิจการ: docs/validation/out_of_sample.md)
+failure_rate_max = 0.009          # firm ล้มต่อ firm-ไตรมาส: ฐาน ≈ 0.008 (×1 seed 101–125), จุด 71 ของ r4 0.0135
+sigma_i_rel_max = 6.5             # σ(I)/σ(Y): ฐาน 6.1, สหรัฐฯ 5.2, จุดที่นิ่งของ r4 7.2–7.8
+bank_capital_ratio_max = 0.24     # r11: เพดาน CR (โทษสัมพัทธ์ × cap_weight) = ค่ากลาง Caiani 0.18 + 2 × ครึ่งช่อง 0.03 และต่ำกว่าเป้า 0.25 ของ scenario capital requirement
+cap_weight = 10.0
+unemployment_center = 0.0675     # ช่อง 5.5–8% (r6: 6–10% น้ำหนัก 1)
+unemployment_half_width = 0.0125
+unemployment_weight = 300.0       # r7: 10 (เล็กเกินจน optimizer ไม่ขยับจากฐาน)
+
+[[parameters]]
+name = "households.propensity_to_consume_income"
+low = 0.90
+high = 0.97
+reason = "α₁ (ฐาน 0.961, Caiani 0.9): ตัวที่ขยับเงินฝากครัวเรือนและหนี้รัฐโดยไม่เบียดสินเชื่อ firm (pilot) ขอบล่าง 0.90 (r4 0.85): ร่วมกับ saving_dispersion 0.5 ที่ α₁ ≤ 0.88 อัตราออมของบางคนเกิน 1 ที่ ×5 (จุด 25, 30, 154 ของ r4) 0.917 ผ่าน"
+
+[[parameters]]
+name = "households.propensity_to_consume_wealth"
+low = 0.01
+high = 0.10
+reason = "α₂ ต่อไตรมาส (ฐาน 0.05): ความมั่งคั่งเป้าหมายของครัวเรือน"
+
+[[parameters]]
+name = "government.income_tax_rate"
+low = 0.10
+high = 0.24
+reason = "τ_w (ฐาน 0.187): ดุลการคลังเชิงโครงสร้าง → ระดับหนี้รัฐ"
+
+[[parameters]]
+name = "government.profit_tax_rate"
+low = 0.05
+high = 0.30
+reason = "ภาษีกำไร (ฐาน 0.2)"
+
+[[parameters]]
+name = "government.benefit_replacement_rate"
+low = 0.20
+high = 0.50
+reason = "อัตราชดเชยการว่างงาน (ฐาน 0.329)"
+
+[[parameters]]
+name = "government.public_employment_share"
+low = 0.15
+high = 0.25
+reason = "สัดส่วนข้าราชการ (ฐาน 0.197): แคบกว่าช่วงที่ initialization ทำได้ (§5.9)"
+
+[[parameters]]
+name = "central_bank.policy_rate_annual"
+low = 0.005
+high = 0.04
+reason = "policy rate (ฐาน 1.67%/ปี) กฎ fixed: pilot 3% ทำให้สินเชื่อ firm ขึ้น"
+
+[[parameters]]
+name = "banks.dividend_payout"
+low = 0.5
+high = 0.98
+reason = "ρ_b (ฐาน 0.887, Caiani 0.6): กำหนด CR ของ bank (docs/calibration/financial_structure.md §3)"
+
+[[parameters]]
+name = "banks.loan_term"
+low = 2
+high = 8
+reason = "η อายุเงินกู้ส่วนค่าจ้าง = วงเงินหมุนเวียนระยะสั้น (ฐานของรอบนี้ 4: Plan.md §10.8 ขั้น A; r6 17) ส่วนลงทุนใช้ investment_loan_term"
+
+[[parameters]]
+name = "firms.investment_debt_share"
+low = 0.4
+high = 1.0
+reason = "θ_I สัดส่วนค่าลงทุนที่กู้เสมอ (Plan.md §5.24, ฐานของรอบนี้ 0.75) ไม่มีข้อมูล: ขั้น 2 ของ §10.6 ลดความไวต่อขนาดภาครัฐตาม θ_I"
+
+[[parameters]]
+name = "initial.loan_to_wage_bill"
+low = 1.5
+high = 2.8
+reason = "หนี้เริ่มต้นของ C-firm เท่าของ wage bill (ฐาน 2.39, Caiani ≈ 2.1): สินเชื่อ firm มี hysteresis ต่อค่าเริ่มต้น"
+
+[[parameters]]
+name = "firms.dividend_payout"
+low = 0.6
+high = 0.9
+reason = "ρ_f (ฐาน 0.667, Caiani 0.9): pilot 0.8 ทำให้สินเชื่อ firm ขึ้น ขอบล่าง 0.6 (รอบสามติดขอบ 0.5 แล้ว firm สะสมทุนไม่หยุด)"
+
+[[parameters]]
+name = "firms.liquidity_payout"
+low = 0.04
+high = 0.1
+reason = "φ ปันผลส่วนเกินสภาพคล่อง (§5.13, ฐาน 0.071): φ ≥ 0.1 เคยทำให้ตลาดแรงงานล่ม ขอบล่าง 0.04 (รอบสามติดขอบ ≈ 0 แล้วไม่นิ่ง)"
+
+[[parameters]]
+name = "firms.liquidity_target"
+low = 1.0
+high = 3.0
+reason = "κ เท่าของ wage bill ที่เงินฝากเกินแล้วจ่ายปันผล (§5.13, ฐาน 2.24)"
+
+[[parameters]]
+name = "firms.fire_sale_haircut"
+low = 0.3
+high = 0.7
+reason = "ι (ฐาน 0.5 = Caiani Table 3 ไม่ได้ calibrate): กระทบ loss ของ bank → CR"
+
+[[parameters]]
+name = "household_credit.target_debt_to_income"
+low = 0.5
+high = 4.0
+reason = "ℓ หนี้เป้าหมาย (ไตรมาสของรายได้, ฐาน 4.0 ค่าชั่วคราวไม่มีที่มา) ที่ DSTI 0.10 เพดานผูกราว 2.9 ไตรมาส ℓ ต่ำกว่านั้นจึงลดสินเชื่อครัวเรือน"
+
+[[parameters]]
+name = "household_credit.loan_term"
+low = 20
+high = 60
+reason = "η_h อายุเงินกู้ครัวเรือน (ฐาน 40 ไตรมาส ค่าชั่วคราว) กำหนดหนี้สูงสุดที่ DSTI รองรับ"
+
+[[parameters]]
+name = "firms.entry_capital_to_wage_bill"
+low = 1.0
+high = 6.0
+reason = "ทุนของ firm ใหม่เท่าของ wage bill เฉลี่ย (ฐาน 1.0 ค่าชั่วคราวไม่มีที่มา) Plan.md §10.5 ขั้น 1-E: ×4 ลดการล้ม 27%"
+
+[[parameters]]
+name = "firms.entry_size_ratio"
+low = 0.1
+high = 1.0
+reason = "ยอดขายที่คาดของ firm ใหม่เทียบค่าเฉลี่ย (ฐาน 1.0 ค่าชั่วคราวไม่มีที่มา) firm ใหม่ขายได้จริง 8% ของเฉลี่ยในปีแรก (ขั้น 0-E) 0.1 ลดการล้ม 17%"
+
+[[parameters]]
+name = "aggregate_shock.investment_sigma"
+low = 0.03
+high = 0.08
+reason = "σ_ζ shock แผนลงทุน (§5.22.1; ฐาน 0.065383 = sd(ζ) 0.15 calibrate บนโครงสร้างสินเชื่อก่อน θ_I: docs/features/aggregate_shock.md) r10 จุด 119 ตก σ(I)/σ(Y) 7.14 ช่วงแคบไว้ไม่ให้ cycle หายจากการลด shock"
+
+[[parameters]]
+name = "aggregate_shock.consumption_sigma"
+low = 0.002
+high = 0.007
+reason = "σ_z shock การบริโภค (§5.22; ฐาน 0.004359 = sd(z) 0.01) ให้ชดเชยแอมพลิจูดเมื่อ σ_ζ ลด"
+

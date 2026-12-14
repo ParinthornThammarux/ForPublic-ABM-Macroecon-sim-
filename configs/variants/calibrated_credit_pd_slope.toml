@@ -1,0 +1,10 @@
+# calibrated_credit_pd_collateral.toml + slope ของ PD (β = 20) (Plan.md §5.17, docs/features/credit_pd.md)
+#   uv run abm run configs/variants/calibrated_credit_pd_slope.toml --seed 42
+# เหตุผล: ที่ β = 1 (Caiani) ς_c ที่หาจาก steady state ของเรา = −3.8 (OCF/ds ≈ 0.4 เทียบ 8.5 ของ Caiani) ทำให้เพดาน PD
+#   หายไปเมื่อดอกเบี้ยขึ้น (rate_hike ลด C-firm ล้ม 71 ราย/150 ไตรมาส ซึ่งขัดสัญชาตญาณ) β = 20 ทำให้ ς_c = +3.5
+#   ใกล้ค่า 3.92 ของ Caiani และผลนั้นหายเกือบหมด β ไม่ได้อยู่ใน Caiani และไม่ได้ calibrate จากข้อมูล
+# ไม่ใช่ฐานของ scenario
+extends = "calibrated_credit_pd_collateral.toml"
+
+[banks]
+pd_ocf_slope = 20.0

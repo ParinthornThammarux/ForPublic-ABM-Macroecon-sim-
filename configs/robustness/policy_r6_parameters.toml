@@ -1,0 +1,101 @@
+# ช่อง parameter ของ robustness บนฐาน r6 จุด 0 (configs/robustness/policy_r6.toml, 2026-12-12)
+# = 16 ตัวของ configs/calibration/phase8.toml ทุกบรรทัด ยกเว้นสองตัวที่ฐาน r6 อยู่นอกหรือบนขอบช่องเดิม:
+#   banks.loan_term 4–16 → 4–24 (ฐาน 17 นอกช่อง: scale_ranges รันไม่ได้)
+#   government.public_employment_share 0.15–0.25 → 0.10–0.25 (ฐาน 0.15 บนขอบ: variant low เท่าฐาน)
+# ไม่แก้ phase8.toml เพราะ calibrate.py/Morris ใช้ไฟล์นั้น
+[[parameters]]
+name = "firms.labor_productivity"
+low = 0.8
+high = 1.25
+reason = "ผลิตภาพแรงงานของ C-firm ในเศรษฐกิจที่ไม่มีทุน (ไม่ใช้ใน baseline: ทุนกำหนด): ±25%"
+
+[[parameters]]
+name = "firms.liquidity_buffer"
+low = 0.0
+high = 0.5
+reason = "ส่วนสำรองสภาพคล่อง 0–50% ของ wage bill (ฐาน 0)"
+
+[[parameters]]
+name = "firms.dividend_payout"
+low = 0.6
+high = 1.0
+reason = "ρ_f: Caiani 0.9; ρ = 1 ทำให้ growth ไม่ทำงาน (Plan §5.12) จึงรวมถึง 1.0 เพื่อวัดผล"
+
+[[parameters]]
+name = "firms.wage_indexation_annual"
+low = 0.0
+high = 0.05
+reason = "nominal growth 0–5% ต่อปี (ฐาน 3%)"
+
+[[parameters]]
+name = "firms.capital_labor_ratio"
+low = 4.0
+high = 9.0
+reason = "ทุนต่อคนงานตอนเริ่ม (ฐาน 6.4)"
+
+[[parameters]]
+name = "firms.capital_duration"
+low = 12
+high = 28
+reason = "อายุทุน κ: Caiani 20 ไตรมาส"
+
+[[parameters]]
+name = "firms.investment_profit_weight"
+low = 0.005
+high = 0.03
+reason = "γ₁ ของกฎ investment (ฐาน 0.01)"
+
+[[parameters]]
+name = "firms.capital_good_productivity"
+low = 1.5
+high = 3.0
+reason = "μ_N ของ K-firm (ฐาน 2.0)"
+
+[[parameters]]
+name = "firms.capital_firm_markup"
+low = 0.03
+high = 0.15
+reason = "markup เริ่มต้นของ K-firm (ฐาน 0.075)"
+
+[[parameters]]
+name = "households.propensity_to_consume_income"
+low = 0.75
+high = 1.0
+reason = "α₁: ฐาน 0.9"
+
+[[parameters]]
+name = "government.income_tax_rate"
+low = 0.15
+high = 0.25
+reason = "τ_w ±25% (ฐาน 0.2): กว้างกว่านี้ steady state เริ่มต้นไม่มี markup เป็นบวก (§5.9)"
+
+[[parameters]]
+name = "government.benefit_replacement_rate"
+low = 0.2
+high = 0.6
+reason = "อัตราชดเชยการว่างงาน (ฐาน 0.4)"
+
+[[parameters]]
+name = "government.public_employment_share"
+low = 0.10
+high = 0.25
+reason = "สัดส่วนข้าราชการ (phase8: 0.15–0.25) ขอบล่างขยายเป็น 0.10 เพราะฐาน r6 = 0.15 พอดี: ที่ 0.15 variant low เท่าฐาน (ไม่ได้ทดสอบ)"
+
+[[parameters]]
+name = "banks.loan_term"
+low = 4
+high = 24
+reason = "η เงินกู้ค่าจ้าง (phase8: 4–16) ขอบบนขยายเป็น 24 (= ช่องค้นหาของ hhcredit_r6) เพราะฐาน r6 = 17 อยู่นอกช่องเดิม"
+
+[[parameters]]
+name = "banks.dividend_payout"
+low = 0.3
+high = 1.0
+reason = "ρ_b (Caiani 0.6; ฐาน 0.6)"
+
+[[parameters]]
+name = "central_bank.policy_rate_annual"
+low = 0.01
+high = 0.06
+reason = "นโยบายดอกเบี้ย (ฐาน 3%/ปี) — กฎ fixed"
+

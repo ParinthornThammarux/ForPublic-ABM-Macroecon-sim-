@@ -1,0 +1,123 @@
+# Calibration ซ้ำของ calibrated_open.toml (เศรษฐกิจเปิดแบบย่อ: Plan.md §5.8, §8 Phase 6)
+#   uv run python analysis/calibration/calibrate.py configs/calibration/phase6_open.toml
+# parameter และเป้าหมายเหมือน phase8.toml แต่เริ่มจาก calibrated_open.toml และค้นหารอบค่าของมัน (200 จุด + ปรับ 80 จุด)
+# parameter ของการค้า (η_x, η_m, m̄, m^max) และ π* ไม่ถูกปรับ: เป็นค่าชั่วคราวตาม Plan.md §5.6 ไม่ใช่สิ่งที่ควรปรับให้ facts ผ่าน
+# ช่องค้นหาเป็นช่องหดครึ่งเดียวรอบค่าของ calibrated_open.toml ขนาดลดลง 1,500 HH / 600 ไตรมาส / burn-in 300
+name = "phase6_open"
+base = "../calibrated_open.toml"
+seeds = [1, 2]
+range_scale = 0.5
+n_initial = 200
+n_refine_rounds = 1
+n_refine_points = 80
+top_k = 10
+refine_sd = 0.15
+regularization = 0.05
+sample_seed = 0
+
+[overrides.simulation]
+periods = 600
+burn_in = 300
+
+[overrides.population]
+n_households = 1500
+n_cfirms = 50
+n_kfirms = 10
+n_banks = 5
+
+[[parameters]]
+name = "firms.labor_productivity"
+low = 0.8
+high = 1.25
+reason = "ผลิตภาพแรงงานของ C-firm ในเศรษฐกิจที่ไม่มีทุน (ไม่ใช้ใน baseline: ทุนกำหนด): ±25%"
+
+[[parameters]]
+name = "firms.liquidity_buffer"
+low = 0.0
+high = 0.5
+reason = "ส่วนสำรองสภาพคล่อง 0–50% ของ wage bill (ฐาน 0)"
+
+[[parameters]]
+name = "firms.dividend_payout"
+low = 0.6
+high = 1.0
+reason = "ρ_f: Caiani 0.9; ρ = 1 ทำให้ growth ไม่ทำงาน (Plan §5.12) จึงรวมถึง 1.0 เพื่อวัดผล"
+
+[[parameters]]
+name = "firms.wage_indexation_annual"
+low = 0.0
+high = 0.05
+reason = "nominal growth 0–5% ต่อปี (ฐาน 3%)"
+
+[[parameters]]
+name = "firms.capital_labor_ratio"
+low = 4.0
+high = 9.0
+reason = "ทุนต่อคนงานตอนเริ่ม (ฐาน 6.4)"
+
+[[parameters]]
+name = "firms.capital_duration"
+low = 12
+high = 28
+reason = "อายุทุน κ: Caiani 20 ไตรมาส"
+
+[[parameters]]
+name = "firms.investment_profit_weight"
+low = 0.005
+high = 0.03
+reason = "γ₁ ของกฎ investment (ฐาน 0.01)"
+
+[[parameters]]
+name = "firms.capital_good_productivity"
+low = 1.5
+high = 3.0
+reason = "μ_N ของ K-firm (ฐาน 2.0)"
+
+[[parameters]]
+name = "firms.capital_firm_markup"
+low = 0.03
+high = 0.15
+reason = "markup เริ่มต้นของ K-firm (ฐาน 0.075)"
+
+[[parameters]]
+name = "households.propensity_to_consume_income"
+low = 0.75
+high = 1.0
+reason = "α₁: ฐาน 0.9"
+
+[[parameters]]
+name = "government.income_tax_rate"
+low = 0.15
+high = 0.25
+reason = "τ_w ±25% (ฐาน 0.2): กว้างกว่านี้ steady state เริ่มต้นไม่มี markup เป็นบวก (§5.9)"
+
+[[parameters]]
+name = "government.benefit_replacement_rate"
+low = 0.2
+high = 0.6
+reason = "อัตราชดเชยการว่างงาน (ฐาน 0.4)"
+
+[[parameters]]
+name = "government.public_employment_share"
+low = 0.15
+high = 0.25
+reason = "สัดส่วนข้าราชการ ±25% (ฐาน 0.2): แคบกว่าช่วงที่ initialization ทำได้ (§5.9)"
+
+[[parameters]]
+name = "banks.loan_term"
+low = 4
+high = 16
+reason = "η เงินกู้ค่าจ้าง (Caiani 20; ฐาน 8)"
+
+[[parameters]]
+name = "banks.dividend_payout"
+low = 0.3
+high = 1.0
+reason = "ρ_b (Caiani 0.6; ฐาน 0.6)"
+
+[[parameters]]
+name = "central_bank.policy_rate_annual"
+low = 0.01
+high = 0.06
+reason = "นโยบายดอกเบี้ย (ฐาน 3%/ปี) — กฎ fixed"
+

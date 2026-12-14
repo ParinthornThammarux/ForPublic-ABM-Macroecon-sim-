@@ -1,0 +1,7 @@
+# calibrated.toml + สินเชื่อครัวเรือนแบบเบา (DSTI เพดาน 10% ของรายได้ต่อไตรมาส: Plan.md §5.16)
+# ทดสอบแก้ rate_hike ระยะยาวที่ผิดทิศ (docs/features/rate_hike_longrun.md) ค่าทดสอบ ยังไม่ได้ calibrate ใหม่
+extends = "../calibrated.toml"
+
+[household_credit]
+enabled = true
+max_service_to_income = 0.10

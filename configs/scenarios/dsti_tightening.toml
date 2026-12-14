@@ -1,0 +1,19 @@
+# Scenario: เข้มเพดานภาระหนี้ต่อรายได้ของครัวเรือน (DSTI) 0.25 → 0.10 (Plan.md §5.16, macroprudential lever)
+# ผลวัด 25 seed บนฐานปัจจุบัน calibrated.toml (2026-12-02): GDP −2.3% (Q0–3, CI คร่อม 0) → −4.8%✱ (Q4–11) → +1.1% (Q12–39),
+# consumption −4.8%✱ / −6.2%✱ / +1.0%, ว่างงาน +4.4 จุด✱ (Q4–11) แล้วกลับ; ผลหดน้อยกว่าฐานเดิมมาก (ฐานเดิม GDP −11%)
+# **ตัวเลขข้างล่างเป็นของฐานเดิม calibrated_legacy.toml ยังไม่ได้วัดซ้ำ**
+# เปิดสินเชื่อครัวเรือน (household_credit.enabled = true ทั้ง baseline และ scenario: baseline ของ experiment
+# คือ config เดียวกันที่ตัด [[interventions]] ออก) แล้วเข้มเพดานที่ t₀ = 300
+# parameter ของสินเชื่อครัวเรือนทุกตัวไม่ได้ calibrate จากข้อมูล (ผลบอกทิศทางและกลไก ไม่ใช่ขนาด)
+# ผลวัด 12 seed (docs/features/household_credit.md §ผลของการเข้มเพดานกลาง run): ถดถอยจากการลดหนี้ในช่วง 2 ปีแรก
+# (GDP −11%, การบริโภค −15%, ว่างงาน +10 จุด, ความสูญเสียของ bank +435 ก่อน) แล้วกลับใกล้เดิมใน 3 ปีถัดไป
+# โดยหนี้ครัวเรือน/GDP ต่ำลงถาวร ≈ 0.19 (ต่างจากการตั้งเพดานเข้มตั้งแต่ต้น ซึ่งไม่มีช่วงปรับตัวนี้)
+extends = "../calibrated.toml"
+
+[household_credit]
+enabled = true
+
+[[interventions]]
+parameter = "household_credit.max_service_to_income"
+start = 300
+value = 0.10

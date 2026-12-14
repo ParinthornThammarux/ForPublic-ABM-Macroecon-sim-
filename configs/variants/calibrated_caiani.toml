@@ -1,0 +1,3 @@
+# alias ของ calibrated.toml (เดิมไฟล์นี้คือผล calibrate บนค่าเริ่มต้นแบบ Caiani ซึ่งตอนนี้เป็น calibrated.toml แล้ว 2026-12-02)
+# เก็บไว้ให้ docs/robustness/robustness_caiani.md, configs/scenarios/caiani/ และ test เดิมอ้างได้
+extends = "../calibrated.toml"

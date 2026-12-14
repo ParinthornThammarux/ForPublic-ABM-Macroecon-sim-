@@ -1,0 +1,11 @@
+# = calibrated.toml ของ 2026-12-10 (fire sale เปิด Plan.md §5.15, ยังไม่เปิด shock ร่วม: เปิดตั้งแต่ 2026-12-11) ตรงกับ variants/calibrated_no_aggregate_shock.toml
+# เก็บไว้เพราะ analysis/validation/fire_sale_check.py และ docs/validation/out_of_sample.md อ้างชื่อนี้ ตอนวัด (ก่อนเปลี่ยนฐาน) ใช้เทียบกับ variants/calibrated_no_fire_sale.toml
+extends = "calibrated_pre_recalibration.toml"  # ฐานก่อน calibrate ใหม่ 2026-12-11 (ตรึงไว้)
+
+[firms]
+fire_sale = true
+
+# shock ร่วมปิดด้วย (calibrated.toml เปิดตั้งแต่ 2026-12-11) เพื่อให้ฐานนี้ตรงกับก่อนวันนั้นทุกบิต
+[aggregate_shock]
+consumption_sigma = 0.0
+investment_sigma = 0.0

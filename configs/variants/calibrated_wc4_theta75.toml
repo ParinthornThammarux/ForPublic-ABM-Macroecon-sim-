@@ -1,0 +1,10 @@
+# ฐาน r6 จุด 0 (variants/calibrated_r6_point0.toml) + เงินกู้ส่วนค่าจ้างอายุ 4 ไตรมาส + กู้ลงทุน 75% เสมอ (Plan.md §10.8 ขั้น A, §5.24; 2026-12-12)
+# ผ่านเกณฑ์ขั้น 2 ของ §10.6: ความไวของสินเชื่อ firm/GDP ต่อขนาดภาครัฐลด 57% [53, 62], firm ล้ม 0.66%, SFC ผ่าน 1,200 ไตรมาส
+# ยังไม่ได้ calibrate (ว่างงาน 10.7% ที่ ×1 seed 101–124) ใช้เป็นฐานของ configs/calibration/hhcredit_r9.toml
+extends = "calibrated_r6_point0.toml"
+
+[firms]
+investment_debt_share = 0.75
+
+[banks]
+loan_term = 4

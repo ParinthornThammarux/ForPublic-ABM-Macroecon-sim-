@@ -1,0 +1,12 @@
+# สำเนาของ scenarios/tax_cut.toml บนฐานก่อน 2026-12-10 (ปิด fire sale: variants/calibrated_no_fire_sale.toml) ใช้เป็น control ของ
+# robustness ที่เปิด fire sale (configs/robustness/policy_no_fire_sale.toml) intervention ซ้ำของเดิมทุกตัว
+# Scenario: ลดภาษีรายได้ (Plan.md §7.1, §8 Phase 4) เทียบกับ baseline ด้วย seed ชุดเดียวกัน
+# `abm experiment` รันไฟล์นี้กับ baseline (ตัด intervention ออก) เป็นคู่ ก่อน t₀ สองรันเหมือนกันทุกประการ
+# ฐานคือ calibrated_caiani.toml (2026-12-02: stylized facts 10/10, สินเชื่อ/GDP 0.26, CR 0.18) t₀ = 300 = burn-in
+# ขนาด −5 จุดเทียบภาษีของฐาน (calibrated.toml: 18.74% → 13.74%) ตรวจโดย tests/experiments/test_scenarios.py::TestShockSizes
+extends = "../../variants/calibrated_no_fire_sale.toml"
+
+[[interventions]]
+parameter = "government.income_tax_rate"
+start = 300    # quarters: หลัง burn-in (300)
+value = 0.137414   # จาก 0.187414 ถาวร (−5 จุด)

@@ -1,0 +1,65 @@
+# ยืนยัน variant ที่กลับทิศใน outputs/robustness-policy_r6 ด้วย seed ชุดใหม่ 101–200 (แบบ confirm.toml; 2026-12-12)
+#   uv run abm robustness configs/robustness/confirm_r6.toml --jobs -1     # → outputs/robustness-confirm_r6
+# variant = ทุกตัวที่กลับทิศอย่างมีนัยสำคัญใน policy_r6 (ทุก metric ไม่ใช่เฉพาะ Usable) spec อื่นเหมือน policy_r6.toml
+name = "confirm_r6"
+scenarios = ["../scenarios/tax_cut.toml", "../scenarios/rate_hike.toml"]
+# ช่องของ parameter ชุดเดียวกับ calibration (16 ตัวที่ Morris/Sobol จัดว่ามีอิทธิพลสูง)
+parameters_from = "policy_r6_parameters.toml"
+n_seeds = 100
+seed_start = 101
+horizon = 40          # ไตรมาสหลัง t₀ (ช่วงสุดท้าย Q12–39 ต้องการ 40)
+range_scale = 0.5     # เท่ากับ morris_local: ช่องเต็มพาเศรษฐกิจไปสู่สภาวะล่มบ่อย (Plan.md §8 Phase 7)
+n_joint = 8
+joint_seed = 0
+min_confirmed_share = 0.75
+collapse_unemployment = 0.30
+
+[select]
+rate_hike = ["government.public_employment_share=high", "government.public_employment_share=low"]
+tax_cut = ["firms.dividend_payout=high", "government.public_employment_share=high", "government.public_employment_share=low", "joint_7"]
+
+[[variants]]
+name = "wage_rule_threshold"
+description = "กฎค่าจ้างแบบ Caiani (eq. 3.15): ขึ้นตาม unemployment รวมเทียบ υ แทนกฎ vacancy"
+[variants.overrides]
+"firms.wage_rule" = "threshold"
+
+[[variants]]
+name = "taylor_rule"
+description = "CB ใช้ Taylor rule แทน policy rate คงที่ (ใช้เฉพาะ tax_cut: Taylor rule ไม่อ่าน policy_rate_annual จึงทำให้ rate_hike ไม่มีผล)"
+only = ["tax_cut"]
+[variants.overrides]
+"central_bank.rule" = "taylor"
+
+[[variants]]
+name = "deficit_cap_binding"
+description = "กฎการคลัง deficit_cap ที่ 1% ของ GDP (จับจริง: ลดข้าราชการเมื่อขาดดุลเกิน) แทน fiscal_rule = none"
+[variants.overrides]
+"government.fiscal_rule" = "deficit_cap"
+"government.deficit_cap_ratio" = 0.01
+
+[[variants]]
+name = "cost_channel_off"
+description = "ปิด cost channel (χ = 0): ต้นทุนดอกเบี้ยไม่ส่งผ่านไปราคา (Plan.md §9: เทียบกับ χ = 0 ทุกครั้งสำหรับนโยบายการเงิน)"
+[variants.overrides]
+"firms.cost_channel_share" = 0.0
+
+[[variants]]
+name = "no_interest_saving"
+description = "ปิดช่องทางออมของ HH (ι = 0): ดอกเบี้ยเงินฝากไม่กระทบ MPC (Plan.md §5.2)"
+[variants.overrides]
+"households.saving_interest_sensitivity" = 0.0
+
+[[variants]]
+name = "search_narrow"
+description = "จับคู่ในตลาดสินค้าและแรงงานมีข้อมูลน้อยลง (Z = 3 แทน 5)"
+[variants.overrides]
+"households.goods_search_partners" = 3
+"households.labor_search_partners" = 3
+
+[[variants]]
+name = "search_wide"
+description = "จับคู่ในตลาดสินค้าและแรงงานมีข้อมูลมากขึ้น (Z = 10 แทน 5)"
+[variants.overrides]
+"households.goods_search_partners" = 10
+"households.labor_search_partners" = 10

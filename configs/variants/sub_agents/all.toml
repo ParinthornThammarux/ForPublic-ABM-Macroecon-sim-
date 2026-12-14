@@ -1,0 +1,16 @@
+# ทุก sub-agent พร้อมกัน (firm + household + bank)
+# sub-agent ของ Sector (Plan.md §5.18) บน calibrated.toml: ค่าทดสอบความไว ยังไม่ได้ calibrate ไม่ใช่ฐานของ scenario
+#   uv run abm run configs/variants/sub_agents/all.toml --seed 42
+extends = "../calibrated_no_subagents.toml"
+
+[firms]
+price_adjust_probability = 0.3
+wage_adjust_probability = 0.18
+productivity_dispersion = 0.2
+
+[households]
+saving_dispersion = 0.5
+
+[banks]
+size_dispersion = 0.5
+loan_spread_dispersion_annual = 0.005

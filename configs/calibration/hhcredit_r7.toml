@@ -1,0 +1,154 @@
+# รอบเจ็ด (2026-12-12, ผู้ใช้สั่ง): ลดว่างงานของ r6 จุด 0 (9.95% ที่ ×1, 10.8% ช่วงปลาย 1,200 ไตรมาส; ฐานจุด 71 6.3%)
+# ต้นเหตุที่พบจาก 501 จุดของ r6 (docs/calibration/recalibration_2026-12-11.md §10): (1) โทษว่างงานใน loss เป็น 0 ทั้งช่อง 6–10%
+# และไม่คูณน้ำหนัก ขณะที่สินเชื่อ firm/GDP นอกช่องถูกคูณ 10 optimizer จึงแลกว่างงานกับสินเชื่อได้ฟรีถึงขอบ (2) คันโยกหลักของสินเชื่อ
+# (public_employment_share ↓, income_tax_rate ↑) ดันว่างงานขึ้นด้วย จึงไม่ขยายช่วงของ public_employment_share ลง
+# เปลี่ยนจาก r6: ฐาน = calibrated.toml ปัจจุบัน (r6 จุด 0), ช่องว่างงานของ loss 5.5–8% น้ำหนัก 10 (unemployment_weight ใหม่),
+# ขยายช่วง income_tax_rate 0.14 → 0.10, profit_tax_rate 0.10 → 0.05, household_credit.target_debt_to_income 1.0 → 0.5
+# (สามตัวติดขอบล่างใน 15%, 24%, 45% ของจุดที่ผ่านขั้น 1 ของ r6 และไม่ดันว่างงานขึ้นเมื่อลด)
+# เกณฑ์รับจุด (ตั้งก่อนรัน ห้ามปรับหลังเห็นผล) = (ก)–(ง) ของ r6 + (จ) ใหม่:
+#   (ก) นิ่งถึง 1,200 ไตรมาส ตามเกณฑ์เดิมของ stationarity_check.py (seed 201–204)
+#   (ข) ×5 seed 101–112: รันได้ทุก seed, facts 10/10 จากค่าเฉลี่ย, autocorr GDP > 0.6 ใน ≥ 75% ของ seed
+#   (ค) ×1 seed 101–125: firm ล้ม ≤ 0.010 ต่อ firm-ไตรมาส และ σ(I)/σ(Y) ≤ 6.8
+#   (ง) ×1 seed 101–125: หนี้รัฐ/GDP ≥ 0.15, สินเชื่อ firm/GDP ≥ 0.20 และ CR ≥ 0.12
+#   (จ) ว่างงาน ≤ 8% ทั้งที่ ×1 seed 101–125 และช่วงปลาย 900–1,200 ของขั้น 2 (u_late, seed 201–204) (r6: 6–10% ที่ ×1)
+# ผ่านหลายจุด: เลือก loss_levels ต่ำสุด ไม่มีจุดผ่าน: คง r6 จุด 0 (ฐานปัจจุบัน)
+#   uv run python analysis/calibration/calibrate.py configs/calibration/hhcredit_r7.toml --jobs 10 \
+#       --out outputs/calibration-hhcredit-r7 --extends ../../configs/variants/calibrated_r6_point0.toml
+name = "hhcredit_r7"
+base = "../variants/calibrated_r6_point0.toml"
+seeds = [1, 2, 3, 4]
+range_scale = 1.0
+n_initial = 200
+n_refine_rounds = 3
+n_refine_points = 100
+top_k = 10
+refine_sd = 0.15
+regularization = 0.05
+sample_seed = 0
+excluded_facts = ["f1_autocorrelation", "f3_phillips"]
+
+[levels]
+credit_to_gdp_center = 0.296      # สินเชื่อ firm/GDP (loans_to_gdp ไม่รวมสินเชื่อครัวเรือน)
+credit_to_gdp_half_width = 0.05
+bank_capital_ratio_center = 0.18
+bank_capital_ratio_half_width = 0.03
+debt_to_gdp_center = 0.37
+debt_to_gdp_half_width = 0.10
+bank_capital_drift_max = 0.04
+failure_drift_max = 0.15
+stationarity_weight = 30.0
+financial_weight = 10.0
+failure_rate_max = 0.009          # firm ล้มต่อ firm-ไตรมาส: ฐาน ≈ 0.008 (×1 seed 101–125), จุด 71 ของ r4 0.0135
+sigma_i_rel_max = 6.5             # σ(I)/σ(Y): ฐาน 6.1, สหรัฐฯ 5.2, จุดที่นิ่งของ r4 7.2–7.8
+cap_weight = 10.0
+unemployment_center = 0.0675     # ช่อง 5.5–8% (r6: 6–10% น้ำหนัก 1)
+unemployment_half_width = 0.0125
+unemployment_weight = 10.0        # เท่า financial_weight
+
+[[parameters]]
+name = "households.propensity_to_consume_income"
+low = 0.90
+high = 0.97
+reason = "α₁ (ฐาน 0.961, Caiani 0.9): ตัวที่ขยับเงินฝากครัวเรือนและหนี้รัฐโดยไม่เบียดสินเชื่อ firm (pilot) ขอบล่าง 0.90 (r4 0.85): ร่วมกับ saving_dispersion 0.5 ที่ α₁ ≤ 0.88 อัตราออมของบางคนเกิน 1 ที่ ×5 (จุด 25, 30, 154 ของ r4) 0.917 ผ่าน"
+
+[[parameters]]
+name = "households.propensity_to_consume_wealth"
+low = 0.01
+high = 0.10
+reason = "α₂ ต่อไตรมาส (ฐาน 0.05): ความมั่งคั่งเป้าหมายของครัวเรือน"
+
+[[parameters]]
+name = "government.income_tax_rate"
+low = 0.10
+high = 0.24
+reason = "τ_w (ฐาน 0.187): ดุลการคลังเชิงโครงสร้าง → ระดับหนี้รัฐ"
+
+[[parameters]]
+name = "government.profit_tax_rate"
+low = 0.05
+high = 0.30
+reason = "ภาษีกำไร (ฐาน 0.2)"
+
+[[parameters]]
+name = "government.benefit_replacement_rate"
+low = 0.20
+high = 0.50
+reason = "อัตราชดเชยการว่างงาน (ฐาน 0.329)"
+
+[[parameters]]
+name = "government.public_employment_share"
+low = 0.15
+high = 0.25
+reason = "สัดส่วนข้าราชการ (ฐาน 0.197): แคบกว่าช่วงที่ initialization ทำได้ (§5.9)"
+
+[[parameters]]
+name = "central_bank.policy_rate_annual"
+low = 0.005
+high = 0.04
+reason = "policy rate (ฐาน 1.67%/ปี) กฎ fixed: pilot 3% ทำให้สินเชื่อ firm ขึ้น"
+
+[[parameters]]
+name = "banks.dividend_payout"
+low = 0.5
+high = 0.98
+reason = "ρ_b (ฐาน 0.887, Caiani 0.6): กำหนด CR ของ bank (docs/calibration/financial_structure.md §3)"
+
+[[parameters]]
+name = "banks.loan_term"
+low = 6
+high = 24
+reason = "η อายุเงินกู้ firm (ฐาน 13, Caiani 20)"
+
+[[parameters]]
+name = "initial.loan_to_wage_bill"
+low = 1.5
+high = 2.8
+reason = "หนี้เริ่มต้นของ C-firm เท่าของ wage bill (ฐาน 2.39, Caiani ≈ 2.1): สินเชื่อ firm มี hysteresis ต่อค่าเริ่มต้น"
+
+[[parameters]]
+name = "firms.dividend_payout"
+low = 0.6
+high = 0.9
+reason = "ρ_f (ฐาน 0.667, Caiani 0.9): pilot 0.8 ทำให้สินเชื่อ firm ขึ้น ขอบล่าง 0.6 (รอบสามติดขอบ 0.5 แล้ว firm สะสมทุนไม่หยุด)"
+
+[[parameters]]
+name = "firms.liquidity_payout"
+low = 0.04
+high = 0.1
+reason = "φ ปันผลส่วนเกินสภาพคล่อง (§5.13, ฐาน 0.071): φ ≥ 0.1 เคยทำให้ตลาดแรงงานล่ม ขอบล่าง 0.04 (รอบสามติดขอบ ≈ 0 แล้วไม่นิ่ง)"
+
+[[parameters]]
+name = "firms.liquidity_target"
+low = 1.0
+high = 3.0
+reason = "κ เท่าของ wage bill ที่เงินฝากเกินแล้วจ่ายปันผล (§5.13, ฐาน 2.24)"
+
+[[parameters]]
+name = "firms.fire_sale_haircut"
+low = 0.3
+high = 0.7
+reason = "ι (ฐาน 0.5 = Caiani Table 3 ไม่ได้ calibrate): กระทบ loss ของ bank → CR"
+
+[[parameters]]
+name = "household_credit.target_debt_to_income"
+low = 0.5
+high = 4.0
+reason = "ℓ หนี้เป้าหมาย (ไตรมาสของรายได้, ฐาน 4.0 ค่าชั่วคราวไม่มีที่มา) ที่ DSTI 0.10 เพดานผูกราว 2.9 ไตรมาส ℓ ต่ำกว่านั้นจึงลดสินเชื่อครัวเรือน"
+
+[[parameters]]
+name = "household_credit.loan_term"
+low = 20
+high = 60
+reason = "η_h อายุเงินกู้ครัวเรือน (ฐาน 40 ไตรมาส ค่าชั่วคราว) กำหนดหนี้สูงสุดที่ DSTI รองรับ"
+
+[[parameters]]
+name = "firms.entry_capital_to_wage_bill"
+low = 1.0
+high = 6.0
+reason = "ทุนของ firm ใหม่เท่าของ wage bill เฉลี่ย (ฐาน 1.0 ค่าชั่วคราวไม่มีที่มา) Plan.md §10.5 ขั้น 1-E: ×4 ลดการล้ม 27%"
+
+[[parameters]]
+name = "firms.entry_size_ratio"
+low = 0.1
+high = 1.0
+reason = "ยอดขายที่คาดของ firm ใหม่เทียบค่าเฉลี่ย (ฐาน 1.0 ค่าชั่วคราวไม่มีที่มา) firm ใหม่ขายได้จริง 8% ของเฉลี่ยในปีแรก (ขั้น 0-E) 0.1 ลดการล้ม 17%"

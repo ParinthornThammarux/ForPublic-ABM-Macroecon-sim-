@@ -1,0 +1,68 @@
+# Robustness ของ tax_cut / rate_hike บนฐานที่เปิด shock ร่วมทั้งสองตัว (variants/calibrated_aggregate_shock_investment.toml:
+# S-C ρ = 0.9 sd(z) = 0.01, S-I ρ = 0.9 sd(ζ) = 0.15: Plan.md §5.22, §5.22.1, docs/features/aggregate_shock.md)
+#   uv run abm robustness configs/robustness/policy_aggregate_shock.toml --jobs -1
+# scenario ใน scenarios/aggregate_shock/ = ไฟล์ tax_cut/rate_hike เดิมที่เปลี่ยนแค่ฐาน (ขนาด intervention เท่าเดิม)
+# เกณฑ์ (ลงทะเบียนก่อนรัน 2026-12-10; เหมือน policy.toml ทุกข้อ ไม่ปรับหลังเห็นผล):
+#   - 20 seed (1–20), baseline กับ scenario ใช้ seed ชุดเดียวกัน (CRN), horizon 40 ไตรมาสหลัง t₀ = 300, ช่วง Q0–3 / Q4–11 / Q12–39
+#   - variant = ช่อง parameter ของ phase8.toml หด 0.5 เท่า (ทีละตัวที่ปลายช่อง) + ชุดพร้อมกัน 8 ชุด (Latin hypercube) + variant เชิงพฤติกรรม
+#   - robust = ไม่มี variant ใดกลับทิศอย่างมีนัยสำคัญ และ confirmed ≥ 75% ของ variant ที่ใช้ตัดสิน (ตัดสินเฉพาะ metric ที่ผลฐานมีนัยสำคัญ)
+#   - variant ที่ u เฉลี่ยของ baseline > 30% หรือเริ่มต้นไม่ได้ ไม่นับในตัวหาร รายงานแยก
+#   - ตัวที่กลับทิศใน metric ที่ใช้ตัดสิน ยืนยันซ้ำด้วย seed ชุดใหม่ 101–200 (แบบ confirm.toml) ก่อนสรุปว่ากลับทิศจริง
+name = "policy_aggregate_shock"
+scenarios = ["../scenarios/aggregate_shock/tax_cut.toml", "../scenarios/aggregate_shock/rate_hike.toml"]
+# ช่องของ parameter ชุดเดียวกับ calibration (16 ตัวที่ Morris/Sobol จัดว่ามีอิทธิพลสูง)
+parameters_from = "../calibration/phase8.toml"
+n_seeds = 20
+seed_start = 1
+horizon = 40          # ไตรมาสหลัง t₀ (ช่วงสุดท้าย Q12–39 ต้องการ 40)
+range_scale = 0.5     # เท่ากับ morris_local: ช่องเต็มพาเศรษฐกิจไปสู่สภาวะล่มบ่อย (Plan.md §8 Phase 7)
+n_joint = 8
+joint_seed = 0
+min_confirmed_share = 0.75
+collapse_unemployment = 0.30
+
+[[variants]]
+name = "wage_rule_threshold"
+description = "กฎค่าจ้างแบบ Caiani (eq. 3.15): ขึ้นตาม unemployment รวมเทียบ υ แทนกฎ vacancy"
+[variants.overrides]
+"firms.wage_rule" = "threshold"
+
+[[variants]]
+name = "taylor_rule"
+description = "CB ใช้ Taylor rule แทน policy rate คงที่ (Taylor rule ไม่อ่าน policy_rate_annual จึงใช้กับ scenario ที่ไม่แตะอัตราของ CB เท่านั้น)"
+only = ["tax_cut"]
+[variants.overrides]
+"central_bank.rule" = "taylor"
+
+[[variants]]
+name = "deficit_cap_binding"
+description = "กฎการคลัง deficit_cap ที่ 1% ของ GDP (จับจริง: ลดข้าราชการเมื่อขาดดุลเกิน) แทน fiscal_rule = none"
+[variants.overrides]
+"government.fiscal_rule" = "deficit_cap"
+"government.deficit_cap_ratio" = 0.01
+
+[[variants]]
+name = "cost_channel_off"
+description = "ปิด cost channel (χ = 0): ต้นทุนดอกเบี้ยไม่ส่งผ่านไปราคา (Plan.md §9: เทียบกับ χ = 0 ทุกครั้งสำหรับนโยบายการเงิน)"
+[variants.overrides]
+"firms.cost_channel_share" = 0.0
+
+[[variants]]
+name = "no_interest_saving"
+description = "ปิดช่องทางออมของ HH (ι = 0): ดอกเบี้ยเงินฝากไม่กระทบ MPC (Plan.md §5.2)"
+[variants.overrides]
+"households.saving_interest_sensitivity" = 0.0
+
+[[variants]]
+name = "search_narrow"
+description = "จับคู่ในตลาดสินค้าและแรงงานมีข้อมูลน้อยลง (Z = 3 แทน 5)"
+[variants.overrides]
+"households.goods_search_partners" = 3
+"households.labor_search_partners" = 3
+
+[[variants]]
+name = "search_wide"
+description = "จับคู่ในตลาดสินค้าและแรงงานมีข้อมูลมากขึ้น (Z = 10 แทน 5)"
+[variants.overrides]
+"households.goods_search_partners" = 10
+"households.labor_search_partners" = 10

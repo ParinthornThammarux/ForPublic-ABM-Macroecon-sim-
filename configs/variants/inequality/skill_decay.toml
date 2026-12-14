@@ -1,0 +1,8 @@
+# ทักษะเสื่อมเมื่อว่างงาน 3% ต่อไตรมาส ฟื้น 5% ของส่วนที่หาย พื้น 50% ของทักษะตั้งต้น (Plan.md §5.21)
+# ค่าทดสอบความไว ไม่ได้ calibrate
+extends = "../../calibrated.toml"
+
+[households]
+skill_decay_rate = 0.03
+skill_recovery_rate = 0.05
+skill_floor = 0.5

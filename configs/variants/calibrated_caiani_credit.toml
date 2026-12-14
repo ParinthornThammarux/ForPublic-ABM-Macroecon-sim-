@@ -1,0 +1,40 @@
+# (ถูกแทนที่แล้วโดย calibrated_caiani.toml ของรอบสอง ซึ่งผ่าน facts 10/10 และสินเชื่อใกล้กว่า; เก็บไว้เป็นฐานของ
+# configs/calibration/caiani_init_r2.toml) ผลของรอบแรก: **การเงินใกล้ Caiani กว่า แต่ stylized facts 9/10** (Plan.md §5.9.1, docs/calibration/financial_structure.md §10.8)
+#   uv run abm run configs/variants/calibrated_caiani_credit.toml --seed 42
+# ที่มา: แถว 38 ของ outputs/calibration-caiani/points.csv (ผู้สมัครที่สินเชื่อ/GDP ใกล้ Caiani ในผล calibrate เดียวกัน ไม่ใช่ผู้ชนะตาม loss)
+# ผล (25 seed, 600 ไตรมาส, วัดช่วง 300–600): สินเชื่อ/GDP 0.329 (Caiani 0.296), หนี้รัฐ/GDP 0.30 (0.37), CR มัธยฐาน 0.169 (0.18),
+# firm ล้ม 0.41%/ปี โดย C-firm 16 ราย/run, ว่างงาน 6.7%, inflation 3.4%, bank ไม่ล้ม
+# **ตกข้อ 3 (Phillips): corr(π, u) = +0.108 เฉลี่ย (ผ่าน 0% ของ seed)** ข้อ 1 ผ่านเฉียด (autocorr 0.61, 56% ของ seed) ยังไม่ได้รัน docking / robustness
+extends = "calibrated_caiani_init.toml"
+
+[firms]
+labor_productivity = 1.07391
+liquidity_buffer = 0.167828
+dividend_payout = 0.711187
+wage_indexation_annual = 0.0361487
+capital_labor_ratio = 6.94476
+capital_duration = 20
+investment_profit_weight = 0.0145903
+capital_good_productivity = 2.19121
+capital_firm_markup = 0.103421
+liquidity_payout = 0.0680708
+liquidity_target = 2.0411
+
+[households]
+propensity_to_consume_income = 0.920985
+
+[government]
+income_tax_rate = 0.197487
+benefit_replacement_rate = 0.295819
+public_employment_share = 0.1988
+
+[banks]
+loan_term = 14
+dividend_payout = 0.908391
+max_firm_leverage = 0.886432
+
+[central_bank]
+policy_rate_annual = 0.019809
+
+[initial]
+loan_to_wage_bill = 2.59094

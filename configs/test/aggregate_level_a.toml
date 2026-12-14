@@ -1,0 +1,22 @@
+# Config ระดับ A ของโมเดล aggregate (Plan.md §10.1): เศรษฐกิจปิด ไม่มีทุน/สินเชื่อ/ดอกเบี้ย
+# ใช้เทียบกับโมเดล Julia ใน analysis/aggregate/julia/ ไม่ใช่ baseline ของ scenario
+#   uv run abm run configs/test/aggregate_level_a.toml --seed 42
+extends = "../variants/calibrated_no_subagents.toml"
+
+[population]
+n_kfirms = 0
+
+[firms]
+dividend_payout = 1.0
+liquidity_payout = 0.0
+wage_indexation_annual = 0.0
+
+[central_bank]
+policy_rate_annual = 0.0
+
+# ไม่มีสินเชื่อ: firm เริ่มด้วยหนี้ 0 และเงินฝาก 2 ไตรมาสของ wage bill ทำให้ credit_demand = 0 ทุกไตรมาส
+# (ตรวจแล้ว seed 42: loans = 0, credit_demand = 0, bank_profit = 0 ตลอด 600 ไตรมาส; ถ้าใช้ 1.0 firm ยังกู้เพื่อ
+# เป็นทุนหมุนเวียนก่อนรายได้เข้า เพราะ ρ_f = 1 จ่ายกำไรออกหมด: ข้อ 2 ใน Plan.md §10.1 ไม่ครอบคลุม)
+[initial]
+loan_to_wage_bill = 0.0
+firm_deposit_to_wage_bill = 2.0

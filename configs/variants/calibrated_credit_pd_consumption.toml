@@ -1,0 +1,9 @@
+# calibrated.toml + คัดสินเชื่อด้วย PD เฉพาะ C-firm (Plan.md §5.17) K-firm ใช้เพดาน leverage เดิม — ไม่ทับ calibrated.toml
+#   uv run abm run configs/variants/calibrated_credit_pd_consumption.toml --seed 42
+# ς_c หาจาก OCF/ds ของ steady state เริ่มต้นให้ pr^D = 1% (A.49) ผลทดลอง 2026-12-03: docs/features/credit_pd.md
+# ยืนยัน 100 seed 2026-12-03: ไม่ล่ม, docking 15/15, แต่ 9/100 seed ว่างงานปลาย run > 8% (ฐาน 0/100): docs/features/credit_pd.md
+# ยังไม่ได้ calibrate ซ้ำ ไม่ใช่ฐานของ scenario
+extends = "calibrated_no_subagents.toml"
+
+[banks]
+credit_rationing = "pd_consumption"

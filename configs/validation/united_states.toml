@@ -1,0 +1,66 @@
+# Moment ของวัฏจักรสินเชื่อ/ความสูญเสียของสหรัฐฯ สำหรับ validation นอกตัวอย่าง
+# สร้างโดย analysis/validation/fetch_validation_moments.py (ห้ามแก้มือ) docs/validation/out_of_sample.md
+[meta]
+country = "united_states"
+retrieved = "2026-12-05"
+window = "1985Q1-2019Q4"
+n_quarters = 140
+source = "Board of Governors (BUSLOANS, CORBLACBS) และ BEA (GDPC1) via FRED"
+filter = "HP lambda=1600; GDP/สินเชื่อแบบ log, charge-off แบบระดับ"
+bootstrap = "moving-block, block=20, reps=2000, seed=20261205"
+
+[[moment]]
+name = "corr_loss_y_lag0"
+definition = "corr(cycle ของอัตรา charge-off ธุรกิจ, cycle ของ GDP จริง) ที่ lag 0 (คาดว่าติดลบ: ล้มมากตอนเศรษฐกิจแย่)"
+value = -0.676979
+ci_lo = -0.801634
+ci_hi = -0.479179
+
+[[moment]]
+name = "corr_loss_y_lag2"
+definition = "corr(loss_{t+2}, y_t): ความสูญเสียตามหลัง GDP 2 ไตรมาส"
+value = -0.484043
+ci_lo = -0.588236
+ci_hi = -0.196457
+
+[[moment]]
+name = "corr_loss_y_lag4"
+definition = "corr(loss_{t+4}, y_t): ความสูญเสียตามหลัง GDP 4 ไตรมาส"
+value = -0.029645
+ci_lo = -0.180155
+ci_hi = 0.193246
+
+[[moment]]
+name = "autocorr_loss_cycle"
+definition = "autocorrelation lag 1 ของ cycle ของอัตรา charge-off"
+value = 0.882653
+ci_lo = 0.752028
+ci_hi = 0.903920
+
+[[moment]]
+name = "cv_loss_rate"
+definition = "ส่วนเบี่ยงเบนมาตรฐาน / ค่าเฉลี่ย ของอัตรา charge-off (ระดับ ไม่ใช่ cycle: วัดความกระตุก)"
+value = 0.725262
+ci_lo = 0.536747
+ci_hi = 0.921419
+
+[[moment]]
+name = "rel_sigma_loans"
+definition = "σ(cycle ของ log สินเชื่อ C&I) / σ(cycle ของ log GDP จริง)"
+value = 5.965105
+ci_lo = 4.345166
+ci_hi = 7.220110
+
+[[moment]]
+name = "corr_loans_y_lead4"
+definition = "corr(loans_{t-4}, y_t): สินเชื่อนำ GDP 4 ไตรมาส"
+value = -0.301806
+ci_lo = -0.488413
+ci_hi = 0.064889
+
+[[moment]]
+name = "corr_loans_y_lag4"
+definition = "corr(loans_{t+4}, y_t): สินเชื่อตามหลัง GDP 4 ไตรมาส"
+value = 0.810990
+ci_lo = 0.441636
+ci_hi = 0.815901

@@ -1,0 +1,10 @@
+# Scenario: ลดภาษีรายได้ (Plan.md §7.1, §8 Phase 4) เทียบกับ baseline ด้วย seed ชุดเดียวกัน
+# `abm experiment` รันไฟล์นี้กับ baseline (ตัด intervention ออก) เป็นคู่ ก่อน t₀ สองรันเหมือนกันทุกประการ
+# ฐานคือ calibrated_caiani.toml (2026-12-02: stylized facts 10/10, สินเชื่อ/GDP 0.26, CR 0.18) t₀ = 300 = burn-in
+# ขนาด −5 จุดเทียบภาษีของฐาน (calibrated.toml: 16.63% → 11.63%; ก่อน calibrate ใหม่ 2026-12-11: 18.74% → 13.74%) ตรวจโดย tests/experiments/test_scenarios.py::TestShockSizes
+extends = "../calibrated.toml"
+
+[[interventions]]
+parameter = "government.income_tax_rate"
+start = 300    # quarters: หลัง burn-in (300)
+value = 0.138007   # จาก 0.188007 ถาวร (−5 จุด; ฐาน r10 จุด 119: 0.14504 → 0.09504; ฐาน r6 จุด 0: 0.157764 → 0.107764; ฐานจุด 71: 0.166319 → 0.116319; ก่อน 2026-12-11: 0.187414 → 0.137414)

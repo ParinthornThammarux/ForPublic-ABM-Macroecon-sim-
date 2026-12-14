@@ -1,0 +1,74 @@
+# Docking กับ Caiani et al. (2016) Table 3 (Plan.md §7.4): ตั้งค่าเท่าที่มีตัวแปรเทียบกันได้
+# รัน: uv run python analysis/calibration/docking_caiani2016.py --seeds 25   รายงาน: docs/validation/docking_caiani2016.md
+# ความต่างที่ตั้งใจและอธิบายในรายงาน: กฎค่าจ้างฝั่ง firm (vacancy) แทนที่ worker-side threshold,
+# credit rationing (DSCR), ไม่มี fire sale, K-firm เห็นคำสั่งซื้อ, nominal growth ผ่านการปรับค่าจ้าง
+
+[simulation]
+periods = 600
+burn_in = 200            # ตัด transient ช่วงเข้าสู่ steady state ใหม่ (Caiani: ราว period 130)
+check_sfc_invariants = true
+
+[population]
+n_households = 8000
+n_cfirms = 100
+n_kfirms = 20
+n_banks = 10
+
+[government]
+public_employment_share = 0.17     # 1360 / 8000
+income_tax_rate = 0.18             # τ_i
+profit_tax_rate = 0.18             # τ_π
+benefit_replacement_rate = 0.4     # ω
+
+[initial]
+unemployment_rate = 0.08
+
+[firms]
+idle_wage_cut = true   # แก้ K-firm ที่ค้างว่าง (Plan.md §5.12) docking ยัง 15/15
+expectation_speed = 0.25           # λ
+inventory_target = 0.1             # ν
+dividend_payout = 0.9              # ρ_c = ρ_k
+wage_indexation_annual = 0.03      # g_SS = 0.0075 ต่อไตรมาส (Appendix A.4)
+cost_channel_share = 0.0           # χ = 0: Caiani ไม่มี cost channel
+capital_duration = 20              # κ
+capital_labor_ratio = 6.4          # l_K  (μ_K = a / l_K)
+capital_good_productivity = 2.0    # μ_N
+capital_firm_markup = 0.075        # μ_k0
+target_utilization = 0.8           # ū
+investment_profit_weight = 0.01    # γ1
+investment_utilization_weight = 0.02   # γ2
+capital_search_partners = 5        # χ_k
+markup_shock_max = 0.015           # FN: ค่าเฉลี่ย 0.0075 (U(0, 0.015))
+wage_shock_max = 0.015
+wage_rule = "vacancy"              # ตัวเลือก "threshold" (υ = 0.08) ดู caiani2016_threshold.toml
+wage_unemployment_threshold = 0.08
+
+[households]
+propensity_to_consume_income = 0.38581   # α1
+propensity_to_consume_wealth = 0.25      # α2
+saving_interest_sensitivity = 0.0        # ι = 0
+goods_search_partners = 5
+labor_search_partners = 10
+
+[banks]
+loan_term = 20                     # η
+investment_loan_term = 20
+dividend_payout = 0.6              # ρ_b
+capital_ratio_target = 0.18        # CRT0 ≈ 0.18
+capital_ratio_min = 0.06           # bail-in จน CR = 6%
+resolution = "bail_in"
+insured_deposit_limit = 0.0        # ไม่มีวงเงินประกัน
+credit_search_partners = 3
+deposit_search_partners = 3
+capital_shortfall_premium_annual = 0.0
+leverage_premium_annual = 0.0
+liquidity_premium_annual = 0.0
+loan_spread_annual = 0.02          # i_l = 0.0075 ต่อไตรมาส = r^cb 0.0025 + 0.005
+deposit_spread_annual = 0.0        # i_d = 0.0025
+reserve_requirement = 0.08         # สัดส่วนสภาพคล่องขั้นต่ำ 8%
+
+[central_bank]
+policy_rate_annual = 0.01          # 0.0025 ต่อไตรมาส (= i_b)
+advance_spread_annual = 0.01       # i_cb^a = 0.005 ต่อไตรมาส
+reserve_spread_annual = 0.01       # ดอกเบี้ย reserves = 0
+bond_spread_annual = 0.0           # i_b = 0.0025
